@@ -1,0 +1,941 @@
+{
+ "note": "Recorded from the Deezer catalog on 27 December 2026 so every run gives the same answer. artists: phrase to closest artist and fan count. films: phrase to number of matching songs.",
+ "artists": {
+  "arijit singh": [
+   [
+    "Arijit Singh",
+    234684
+   ]
+  ],
+  "arijit": [
+   [
+    "Arijit Singh",
+    234684
+   ]
+  ],
+  "anirudh": [
+   [
+    "Anirudh Ravichander",
+    54310
+   ]
+  ],
+  "karan aujla": [
+   [
+    "Karan Aujla",
+    34061
+   ]
+  ],
+  "singh": [
+   [
+    "Vindaloo Singh",
+    2378
+   ]
+  ],
+  "karan": [
+   [
+    "Karan Aujla",
+    34061
+   ]
+  ],
+  "aujla": [
+   [
+    "Karan Aujla",
+    34061
+   ]
+  ],
+  "taylor swift": [
+   [
+    "Taylor Swift",
+    12832580
+   ]
+  ],
+  "taylor": [
+   [
+    "Taylor Swift",
+    12832580
+   ]
+  ],
+  "swift": [
+   [
+    "Taylor Swift",
+    12832580
+   ]
+  ],
+  "ilayaraja": [
+   [
+    "Ilaiyaraaja",
+    13344
+   ]
+  ],
+  "favourite": [
+   [
+    "Favorite",
+    53956
+   ]
+  ],
+  "sid sriram": [
+   [
+    "Sid Sriram",
+    18337
+   ]
+  ],
+  "sid": [
+   [
+    "Sido",
+    1338782
+   ]
+  ],
+  "coldplay": [
+   [
+    "Coldplay",
+    18527015
+   ]
+  ],
+  "imagine dragons": [
+   [
+    "Imagine Dragons",
+    9597243
+   ]
+  ],
+  "imagine": [
+   [
+    "Imagine Dragons",
+    9597243
+   ]
+  ],
+  "dragons": [
+   [
+    "Imagine Dragons",
+    9597243
+   ]
+  ],
+  "ar rahman": [
+   [
+    "A.R. Rahman",
+    285227
+   ]
+  ],
+  "rahman": [
+   [
+    "A.R. Rahman",
+    285227
+   ]
+  ],
+  "ar": [
+   [
+    "AR",
+    520
+   ]
+  ],
+  "have": [
+   [
+    "Have a Nice Life",
+    23144
+   ]
+  ],
+  "headache": [
+   [
+    "Headache",
+    2769
+   ]
+  ],
+  "kishore": [
+   [
+    "Kishore Kumar",
+    36336
+   ]
+  ],
+  "kishore kumar": [
+   [
+    "Kishore Kumar",
+    36336
+   ]
+  ],
+  "kumar": [
+   [
+    "Kumar Sanu",
+    47598
+   ]
+  ],
+  "diwali": [
+   [
+    "Diwali",
+    1999
+   ]
+  ],
+  "sunday": [
+   [
+    "The Sunday Drivers",
+    9621
+   ]
+  ],
+  "hand": [
+   [
+    "Nand",
+    2112
+   ]
+  ],
+  "billie eilish": [
+   [
+    "Billie Eilish",
+    9357755
+   ]
+  ],
+  "billie": [
+   [
+    "Billie Eilish",
+    9357755
+   ]
+  ],
+  "eilish": [
+   [
+    "Billie Eilish",
+    9357755
+   ]
+  ],
+  "the weeknd": [
+   [
+    "The Weeknd",
+    14902400
+   ]
+  ],
+  "weeknd": [
+   [
+    "The Weeknd",
+    14902400
+   ]
+  ],
+  "shreya ghoshal": [
+   [
+    "Shreya Ghoshal",
+    257559
+   ]
+  ],
+  "shreya": [
+   [
+    "Shreya Ghoshal",
+    257559
+   ]
+  ],
+  "ghoshal": [
+   [
+    "Shreya Ghoshal",
+    257559
+   ]
+  ],
+  "queen": [
+   [
+    "Queen",
+    12928858
+   ]
+  ],
+  "diljit": [
+   [
+    "Diljit Dosanjh",
+    47210
+   ]
+  ],
+  "ed sheeran": [
+   [
+    "Ed Sheeran",
+    21020433
+   ]
+  ],
+  "sheeran": [
+   [
+    "Ed Sheeran",
+    21020433
+   ]
+  ],
+  "nothing but thieves": [
+   [
+    "Nothing But Thieves",
+    244207
+   ]
+  ],
+  "thieves": [
+   [
+    "Nothing But Thieves",
+    244207
+   ]
+  ],
+  "yuvan": [
+   [
+    "Yuvan Shankar Raja",
+    13833
+   ]
+  ],
+  "fall": [
+   [
+    "Fall Out Boy",
+    2627567
+   ]
+  ],
+  "down": [
+   [
+    "DOWN",
+    70844
+   ]
+  ],
+  "rafi": [
+   [
+    "Rafi",
+    8180
+   ]
+  ],
+  "rockstar": [
+   [
+    "Rockstar",
+    1506
+   ]
+  ],
+  "the 80s": [
+   [
+    "The 80's Allstars",
+    3567
+   ]
+  ],
+  "super": [
+   [
+    "Super Simple Songs",
+    23410
+   ]
+  ],
+  "traffic": [
+   [
+    "Traffic",
+    30041
+   ]
+  ],
+  "ones": [
+   [
+    "Ones",
+    132
+   ]
+  ],
+  "cool": [
+   [
+    "F.O.O.L",
+    7475
+   ]
+  ],
+  "unstoppable": [
+   [
+    "Carter the Unstoppable Sex Machine",
+    2661
+   ]
+  ],
+  "nothing": [
+   [
+    "Nothing But Thieves",
+    244207
+   ]
+  ],
+  "don't": [
+   [
+    "Don't Worry",
+    2316
+   ]
+  ],
+  "not": [
+   [
+    "NOTD",
+    15384
+   ]
+  ],
+  "cry": [
+   [
+    "Cry",
+    1425
+   ]
+  ],
+  "keep": [
+   [
+    "Keep of Kalessin",
+    10435
+   ]
+  ],
+  "yaar": [
+   [
+    "Yaar",
+    646
+   ]
+  ],
+  "gloomy": [
+   [
+    "Gloomy Grim",
+    1227
+   ]
+  ],
+  "sukoon": [
+   [
+    "Shkoon",
+    5337
+   ]
+  ],
+  "romba": [
+   [
+    "Rombai",
+    409858
+   ]
+  ],
+  "full": [
+   [
+    "Full Of Hell",
+    5789
+   ]
+  ],
+  "gaane": [
+   [
+    "Gawne",
+    7671
+   ]
+  ],
+  "badhaga": [
+   [
+    "Bandaga",
+    11557
+   ]
+  ],
+  "tension": [
+   [
+    "Tension",
+    412
+   ]
+  ],
+  "dog": [
+   [
+    "S Dog",
+    1258
+   ]
+  ],
+  "flight": [
+   [
+    "Flight Facilities",
+    73853
+   ]
+  ],
+  "friend": [
+   [
+    "Friends",
+    5132
+   ]
+  ],
+  "interview": [
+   [
+    "Intervibe",
+    1054
+   ]
+  ],
+  "hands": [
+   [
+    "Hands Like Houses",
+    20837
+   ]
+  ],
+  "baby": [
+   [
+    "Baby Keem",
+    158899
+   ]
+  ],
+  "sitting": [
+   [
+    "Sitting Dove",
+    1371
+   ]
+  ],
+  "house": [
+   [
+    "Beach House",
+    302651
+   ]
+  ],
+  "instrumental": [
+   [
+    "Inst Rumental",
+    886
+   ]
+  ],
+  "heavy": [
+   [
+    "The Heavy",
+    61682
+   ]
+  ],
+  "painting": [
+   [
+    "Ultimate Painting",
+    2101
+   ]
+  ],
+  "morning train": [
+   [
+    "Morning Again",
+    1089
+   ]
+  ],
+  "wake": [
+   [
+    "Saké",
+    15830
+   ]
+  ],
+  "morning": [
+   [
+    "My Morning Jacket",
+    40164
+   ]
+  ],
+  "ten": [
+   [
+    "TEN",
+    22284
+   ]
+  ],
+  "dinner": [
+   [
+    "Sinner",
+    3229
+   ]
+  ],
+  "80s": [
+   [
+    "80's",
+    176
+   ]
+  ],
+  "classy": [
+   [
+    "Classy",
+    1274
+   ]
+  ],
+  "kannada": [
+   [
+    "Kan'nida",
+    866
+   ]
+  ],
+  "clean": [
+   [
+    "Clean Bandit",
+    4182159
+   ]
+  ],
+  "class": [
+   [
+    "Class",
+    1527
+   ]
+  ],
+  "kills": [
+   [
+    "The Kills",
+    230639
+   ]
+  ],
+  "mix": [
+   [
+    "Mix",
+    352
+   ]
+  ],
+  "drive": [
+   [
+    "Parkway Drive",
+    251593
+   ]
+  ],
+  "everyone": [
+   [
+    "Everyone You Know",
+    3398
+   ]
+  ],
+  "can't": [
+   [
+    "Can't Stop Won't Stop",
+    7017
+   ]
+  ],
+  "mind": [
+   [
+    "Mind Enterprises",
+    5889
+   ]
+  ],
+  "stay": [
+   [
+    "STAYC",
+    154917
+   ]
+  ],
+  "else": [
+   [
+    "Else",
+    41616
+   ]
+  ],
+  "bore": [
+   [
+    "N.O.R.E.",
+    7644
+   ]
+  ],
+  "off": [
+   [
+    "OFF!",
+    5060
+   ]
+  ],
+  "dil": [
+   [
+    "Dil",
+    2916
+   ]
+  ],
+  "semma": [
+   [
+    "Somma",
+    2515
+   ]
+  ],
+  "kishore da": [
+   [
+    "Kishore",
+    432
+   ]
+  ],
+  "broke": [
+   [
+    "Broke",
+    408
+   ]
+  ],
+  "got": [
+   [
+    "GOT7",
+    726475
+   ]
+  ],
+  "first": [
+   [
+    "First Aid Kit",
+    157183
+   ]
+  ],
+  "big": [
+   [
+    "B.I.G.",
+    1249
+   ]
+  ],
+  "raining": [
+   [
+    "Raining Jane",
+    1433
+   ]
+  ],
+  "chai": [
+   [
+    "Chai",
+    3200
+   ]
+  ],
+  "3am": [
+   [
+    "3AM",
+    13643
+   ]
+  ],
+  "focus": [
+   [
+    "Focus",
+    12615
+   ]
+  ],
+  "no": [
+   [
+    "No",
+    1706
+   ]
+  ],
+  "cleaning": [
+   [
+    "Dry Cleaning",
+    11084
+   ]
+  ],
+  "2000s": [
+   [
+    "2000s POP TOUR",
+    3976
+   ]
+  ],
+  "road": [
+   [
+    "Road",
+    5393
+   ]
+  ],
+  "malayalam": [
+   [
+    "Malayalam",
+    2621
+   ]
+  ],
+  "done": [
+   [
+    "Rone",
+    141734
+   ]
+  ],
+  "bad bunny": [
+   [
+    "Bad Bunny",
+    8138229
+   ]
+  ],
+  "shift": [
+   [
+    "Shift K3Y",
+    196136
+   ]
+  ],
+  "completely": [
+   [
+    "Complete",
+    2130
+   ]
+  ],
+  "butterflies": [
+   [
+    "Eagles & Butterflies",
+    3004
+   ]
+  ],
+  "warm": [
+   [
+    "Warm Brew",
+    1569
+   ]
+  ],
+  "stomach": [
+   [
+    "STOMACH BOOK",
+    10546
+   ]
+  ],
+  "grateful": [
+   [
+    "Grateful Dead",
+    137944
+   ]
+  ],
+  "bunny": [
+   [
+    "Bad Bunny",
+    8138229
+   ]
+  ],
+  "prateek kuhad": [
+   [
+    "Prateek Kuhad",
+    3542
+   ]
+  ],
+  "dua lipa": [
+   [
+    "Dua Lipa",
+    8851251
+   ]
+  ],
+  "prateek": [
+   [
+    "Prateek Kuhad",
+    3542
+   ]
+  ],
+  "ready": [
+   [
+    "The Ready Set",
+    49609
+   ]
+  ],
+  "kendrick lamar": [
+   [
+    "Kendrick Lamar",
+    6233644
+   ]
+  ],
+  "kendrick": [
+   [
+    "Kendrick Lamar",
+    6233644
+   ]
+  ],
+  "fuming": [
+   [
+    "Fuming Mouth",
+    1153
+   ]
+  ],
+  "lamar": [
+   [
+    "Kendrick Lamar",
+    6233644
+   ]
+  ],
+  "blue": [
+   [
+    "Blue",
+    142793
+   ]
+  ],
+  "the ballads": [
+   [
+    "The Bellas",
+    11692
+   ]
+  ],
+  "noise": [
+   [
+    "The Noise",
+    5378
+   ]
+  ],
+  "dimag": [
+   [
+    "Dima",
+    5389
+   ]
+  ],
+  "skip": [
+   [
+    "Skip the Use",
+    268163
+   ]
+  ],
+  "karo": [
+   [
+    "MARO",
+    9298
+   ]
+  ],
+  "ilaiyaraaja": [
+   [
+    "Ilaiyaraaja",
+    13344
+   ]
+  ],
+  "manasu": [
+   [
+    "Manau",
+    91222
+   ]
+  ],
+  "bhangra": [
+   [
+    "Bong-Ra",
+    4011
+   ]
+  ],
+  "daughter": [
+   [
+    "Daughtry",
+    368537
+   ]
+  ],
+  "steps": [
+   [
+    "Steps",
+    31663
+   ]
+  ],
+  "flat": [
+   [
+    "Flat Black",
+    1169
+   ]
+  ],
+  "lived": [
+   [
+    "Live",
+    88214
+   ]
+  ],
+  "swimming laps": [
+   [
+    "Swimming Tapes",
+    1064
+   ]
+  ],
+  "swimming": [
+   [
+    "Swimming Paul",
+    4216
+   ]
+  ],
+  "steady": [
+   [
+    "Steady Mobb'n",
+    5147
+   ]
+  ],
+  "bread": [
+   [
+    "Bread",
+    44131
+   ]
+  ],
+  "kill": [
+   [
+    "KILLI",
+    7784
+   ]
+  ],
+  "lazy": [
+   [
+    "Lazy Flow",
+    4687
+   ]
+  ],
+  "see": [
+   [
+    "SeeB",
+    37512
+   ]
+  ],
+  "reason": [
+   [
+    "Reason",
+    15318
+   ]
+  ]
+ },
+ "films": {
+  "yeh jawaani hai deewani": 12,
+  "rockstar": 20,
+  "super excited": 14,
+  "traffic": 23,
+  "cool off": 17,
+  "weeknd late night drive": 9,
+  "unstoppable": 21,
+  "nothing": 29,
+  "yuvan": 4,
+  "i'll fall asleep": 16,
+  "gloomy": 35,
+  "sukoon chahiye": 9,
+  "aaj hai": 82,
+  "gaane nahi": 1,
+  "dog died morning": 1,
+  "hands shaking": 12,
+  "house silent": 5,
+  "instrumental": 42,
+  "heavy": 24,
+  "painting afternoon": 2,
+  "morning train": 14,
+  "interstellar": 30
+ }
+}

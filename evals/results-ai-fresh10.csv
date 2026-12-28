@@ -1,0 +1,11 @@
+﻿No,Set,Imagined person,Group,What they typed,What the app understood,Result,What went wrong
+"121","fresh10","Colleague","Stay or avoid","please spare me the motivational stuff today","Start to Light","Pass",""
+"122","fresh10","Teenager","Stay or avoid","no upbeat songs, I'm not up for it","Low to Calm","Pass",""
+"123","fresh10","Host","Stay or avoid","everything I play sounds so sleepy, change that","Start to Energetic","Pass",""
+"124","fresh10","Hinglish texter","Mixed language","aaj mood kharab hai yaar, kuch apna sa sunao","Low to Low","Pass",""
+"125","fresh10","Student","Mixed language","dimag ka dahi ho gaya, pritam ke gaane laga","Low to Calm, Pritam","Pass",""
+"126","fresh10","Office worker","Between the lines","boss shouted at me in front of everyone","Angry to Energetic","Fail","Wrong direction"
+"127","fresh10","Parent","Activity","slow sunday breakfast with the windows open","Soft to Light","Pass",""
+"128","fresh10","Writer","Activity","lazy afternoon, book in hand","Start to Light","Pass",""
+"129","fresh10","Friend","Stay or avoid","don't tell me to stay positive, just play something","Start to Light","Pass",""
+"130","fresh10","Cyclist","Stay or avoid","enough sad stuff, let's move","Low to Energetic","Pass",""
