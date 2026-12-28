@@ -154,9 +154,9 @@
   "needs_support": false
  },
  "131": {
-  "heard": "You want to settle down before bed after the landlord yelled at you again.",
-  "from_label": "anxious",
-  "from_level": 72,
+  "heard": "You want to settle down before bed.",
+  "from_label": "drained",
+  "from_level": 20,
   "to_label": "calm",
   "to_level": 10,
   "artists": [],
