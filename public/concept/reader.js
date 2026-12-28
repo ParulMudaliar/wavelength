@@ -143,11 +143,13 @@ const who=x.artists.map(a=>a.name).join(' and ')||(x.movie&&'songs from '+x.movi
 // The AI's sentence is only shown if it reads like one said to the listener. "You boss shouted at me" is not, so our own sentence is used
 const clear=h=>{h=String(h||'').trim().replace(/’/g,"'");return !/\b(i|i'm|i've|me|my|mine)\b/i.test(h.replace(/"[^"]*"|“[^”]*”/g,''))&&(/^your \w+/i.test(h)||/^you'(re|ve|d|ll) \w+/i.test(h)||/^you (are|were|feel|felt|want|need|have|had|just|only|would|could|can|do|don't|didn't|can't|cannot|aren't|say|said|like|love|miss|got|get|asked|wanted|typed|named|chose|seem|sound|think|hope|wish|prefer|enjoy|finished|started|passed|lost|won|broke|missed)\b/i.test(h))};
 // The AI's answer, in the same shape as the simple reader's
-const fromAI=(d,taste)=>{const lab=(l,v)=>{l=String(l||'').split(/ or |\/|,/)[0].trim();return l?[l[0].toUpperCase()+l.slice(1),v]:0};return{f:lab(d.from_label,d.from_level),t:lab(d.to_label,d.to_level)||(d.from_label&&lab(d.from_label,d.from_level)),sit:!!d.stay||!!(d.from_label&&!d.to_label),langs:(d.languages||[]).filter(l=>LANGS.includes(l)),movie:d.film||'',needs:[...(d.needs||[]),...(d.avoid_artists||[]).map(a=>'Leave out '+a)],hear:clear(d.heard)?d.heard:'',refuse:d.refuses,heavy:!!d.needs_support,live:true}};
+const fromAI=(d,taste)=>{const lab=(l,v)=>{l=String(l||'').split(/ or |\/|,/)[0].trim();return l?[l[0].toUpperCase()+l.slice(1),v]:0};return{f:lab(d.from_label,d.from_level),t:lab(d.to_label,d.to_level)||(d.from_label&&lab(d.from_label,d.from_level)),sit:!!d.stay||!!(d.from_label&&!d.to_label),langs:(d.languages||[]).filter(l=>LANGS.includes(l)),movie:d.film||'',needs:[...(d.needs||[]),...(d.avoid_artists||[]).map(a=>'Leave out '+a)],hear:clear(d.heard)?kind(d.heard):'',refuse:d.refuses,heavy:!!d.needs_support,live:true}};
 // Best of both. The AI understands meaning; exact rules never overlook "for my 5 year old" or "from the 80s".
 // If the AI finds no mood at all, the simple reader's guess is used. Either one can call for support.
 const nobody={look:async()=>[],film:async()=>0};
 const combine=async(text,ai,taste)=>{const s=await read(text,taste,nobody);const blank=!ai.f&&!ai.t&&ai.refuse!='lively'&&ai.refuse!='soft';
  return{...ai,text,heavy:ai.heavy||s.heavy,needs:[...new Set([...ai.needs,...s.needs])],...(blank?{f:s.f,t:s.t,sit:s.sit}:{})}};
-globalThis.WL={native,clear,fromAI,combine,NOW,AFTER,LANGS,HEAVY,norm,sim,pick,read,settle,phrases,whole};
+// "You are clueless about life" sounds like a verdict. A feeling is something you have right now, not who you are
+const kind=h=>String(h).trim().replace(/^you(?: are|['’]re) (?!feeling|not\b|in\b|a\b|an\b|the\b|at\b|on\b|up\b|home\b|about\b|done\b|ready\b|looking|\w+ing\b)/i,'You’re feeling ');
+globalThis.WL={native,clear,kind,fromAI,combine,NOW,AFTER,LANGS,HEAVY,norm,sim,pick,read,settle,phrases,whole};
 })();
