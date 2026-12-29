@@ -1,6 +1,6 @@
 # Wavelength evals
 
-Does Wavelength understand what people type? 130 sentences, each with the right answer written before the reader was run.
+Does Wavelength understand what people type? 131 sentences, each with the right answer written before the reader was run.
 
 The people and sentences are invented. This tests the app, not whether people want it. It is not user research.
 
@@ -10,6 +10,7 @@ The people and sentences are invented. This tests the app, not whether people wa
 | second50 | 51 to 100 | Written before the improvements, but by the same author, so it is not a fair test |
 | fresh20 | 101 to 120 | Written after the reader was frozen. The fairest test |
 | fresh10 | 121 to 131, without 126 | Written after the AI's instructions changed |
+| fixes | 132 onwards | Real mistakes found while using the app, added so they can't come back. Not a fair test |
 
 ## Results, simple reader, 27 December 2026
 

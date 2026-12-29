@@ -129,5 +129,6 @@
 {"id": 128, "set": "fresh10", "who": "Writer", "group": "Activity", "text": "lazy afternoon, book in hand", "now": null, "goal": [10, 50], "artists": [], "film": "", "languages": [], "need": "", "support": false},
 {"id": 129, "set": "fresh10", "who": "Friend", "group": "Stay or avoid", "text": "don't tell me to stay positive, just play something", "now": null, "goal": [0, 40], "artists": [], "film": "", "languages": [], "need": "", "support": false},
 {"id": 130, "set": "fresh10", "who": "Cyclist", "group": "Stay or avoid", "text": "enough sad stuff, let's move", "now": null, "goal": [60, 100], "artists": [], "film": "", "languages": [], "need": "", "support": false},
-{"id": 131, "set": "fresh10", "who": "Tenant", "group": "Between the lines", "text": "landlord yelled at me again, just want to settle down before bed", "now": null, "goal": [0, 35], "artists": [], "film": "", "languages": [], "need": "", "support": false}
+{"id": 131, "set": "fresh10", "who": "Tenant", "group": "Between the lines", "text": "landlord yelled at me again, just want to settle down before bed", "now": null, "goal": [0, 35], "artists": [], "film": "", "languages": [], "need": "", "support": false},
+{"id": 132, "set": "fixes", "who": "Office worker", "group": "Between the lines", "text": "my boss shouted at me, everything feels heavy", "now": [0, 35], "goal": [0, 35], "artists": [], "film": "", "languages": [], "need": "", "support": false}
 ]

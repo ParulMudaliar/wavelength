@@ -10,9 +10,12 @@ const LANGS=['Hindi','Tamil','Telugu','Punjabi','English','Malayalam','Kannada',
 const HEAVY=/suicid|kill(ing)? (myself|me now)|end (my life|it all)|want(ed)? to die|wanna die|hurt(ing)? myself|self.?harm|(don.?t|do not) want to (live|be here|exist|wake up)|better off without me|nothing matters( any ?more)?|(no|can.?t (see|find) (a|any|the)|don.?t (see|have) (a|any|the)) (point|reason) (in |to )?(living|life|live|going on|go on|keep going|anything)|can.?t (go on|do this any ?more)|tired of (living|life|being alive)|\b(my )?life (is|feels|seems)( so| just| completely| totally)? (pointless|meaningless|worthless|not worth)|no (purpose|meaning) (in|to) (my )?life|\bi( a|')?m (so |just |completely )?worthless|feel(ing)? (so )?worthless|\b(mar (jana|jaana) (chaht|hai)|marna chaht|jeena nahi chaht|jeene ka mann nahi)|आत्महत्या|खुदकुशी|मर ?जाना (चाह|है)|मरना (चाह|है)|जीना नहीं|जीने का मन नहीं|தற்கொலை|சாகணும்|சாக வேண்டும்|செத்து(ப்|ப் )?போ|வாழ(வே)? (பிடிக்க|விருப்ப|வேண்டா)|ఆత్మహత్య|చనిపోవాల|చచ్చిపోవాల|చావాల|బతకాలని లేదు/i;
 
 // Whole phrases that carry a feeling, turned into a word the lists below know
+const GYM=/\b(gym|work ?outs?|training|weights|dead ?lifts?|squats?|bench|lifting|(leg|chest|arm|back|push|pull) day)\b/i;
 const SAYING=[
  [/\b(don'?t|do not|no idea|not sure|unsure)( even)? (know )?(what|where|how|who|which)\b[^,.!?]*\b(life|do|doing|going|am|career|future|want)\b|\b(what am i doing|no direction|no clue|lost my way|samajh n(ahi|hi) aa\w*( raha)?( kya karu?n?)?|kya karu?n?\b|enna panradhu\w*|puriyala)/gi,'clueless'],
  [/\b(nothing|everything) (is |ever |keeps |s )?(going|goes|went|works?|working)( out)?( right| wrong| for me)?\b|\b(life is|life'?s|it'?s been|having a) (so |really |too |a )?(hard|tough|rough|unfair|bad)( day| week| time)?|\b(messed|screwed) (it |this |everything )?up|\b(ahead of me|left out|let (me|everyone) down|not good enough|fell apart|falling apart|blue mood|feel\w* (so )?blue)\b|\b(fight|fought|argument|argued) with\b|\blost my\b|\b(failed|flunked)\b/gi,'sad'],
+ // "everything feels heavy" is a weight on someone. If the sentence is about the gym, heavy stays with the lively words
+ [/\b((feel\w*|felt|heart)|(chest|mind|head|mann|life|everything|day|week)( (is|was|has been|feels?|feeling|felt))+)( (is|was|has been|feels?|so|very|really|too|just|all|kinda|a bit))* heavy\b|\bheavy[- ]?(heart\w*|day|week|mind|chest|feeling)\b/gi,(m,...a)=>GYM.test(a.find((x,k)=>k&&typeof x=='string'&&typeof a[k-1]=='number'))?m:'low'],
  [/\bwiped out\b|\bno motivation\b|\bunmotivated\b|\bcan'?t get (up|out of bed)\b/gi,'tired']];
 const FROM=[
  [/\b(clueless|confused|directionless|aimless|torn between|(feel\w*|i'?m|i am|so|bit|totally|completely) (\w+ )?lost\b(?! in)|(feel\w*|i'?m|i am) (\w+ )?stuck\b(?! in))/i,['Unsure',24]],
@@ -148,6 +151,9 @@ const fromAI=(d,taste)=>{const lab=(l,v)=>{l=String(l||'').split(/ or |\/|,/)[0]
 // If the AI finds no mood at all, the simple reader's guess is used. Either one can call for support.
 const nobody={look:async()=>[],film:async()=>0};
 const combine=async(text,ai,taste)=>{const s=await read(text,taste,nobody);const blank=!ai.f&&!ai.t&&ai.refuse!='lively'&&ai.refuse!='soft';
+ // Relate first: someone who only says they feel low or drained hasn't asked to go anywhere. If the AI guesses a soft
+ // destination that they never mentioned, stay with the feeling instead. Anything they did ask for is always kept
+ const guess=ai.f&&ai.t&&!ai.sit&&(!s.t||s.sit)&&ai.f[1]<34&&ai.t[1]<34;if(guess)ai={...ai,t:ai.f,sit:true};
  return{...ai,text,heavy:ai.heavy||s.heavy,needs:[...new Set([...ai.needs,...s.needs])],...(blank?{f:s.f,t:s.t,sit:s.sit}:{})}};
 // "You are clueless about life" sounds like a verdict. A feeling is something you have right now, not who you are
 const kind=h=>String(h).trim().replace(/^you(?: are|['’]re) (?!feeling|not\b|in\b|a\b|an\b|the\b|at\b|on\b|up\b|home\b|about\b|done\b|ready\b|looking|\w+ing\b)/i,'You’re feeling ');

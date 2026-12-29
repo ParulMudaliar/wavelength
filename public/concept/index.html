@@ -77,9 +77,9 @@ h3.sec{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.02em;marg
 .t small{display:block;font-size:14px;line-height:1.35;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mem{font-size:15px;line-height:1.4}
 .tiles,.faces{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
-.tiles button{flex:0 0 140px;font-size:15px;line-height:1.3}
+.tiles button{flex:0 0 150px;font-size:15px;line-height:1.3}
 .tiles .art{width:100%;aspect-ratio:1;border-radius:6px;margin-bottom:10px;position:relative}
-.tiles strong{font-weight:500;display:block}
+.tiles strong{font-weight:500;display:block;white-space:nowrap}
 .faces button{flex:0 0 96px;text-align:center;font-size:14px;line-height:1.3}
 .faces img{width:96px;height:96px;border-radius:48px;object-fit:cover;display:block;margin-bottom:8px;background:var(--s2)}
 .bar{height:3px;background:#ffffff2e}.bar i{display:block;height:100%;width:0;background:#fff}
@@ -186,6 +186,10 @@ h3.sec{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.02em;marg
 .ans [aria-pressed=true]{background:#fff;color:#000}
 .learn{border-top:1px solid var(--line);margin-top:22px;padding-top:16px}
 .learn .ans{margin-top:10px}.learn p{font-size:18px;line-height:1.4;margin:4px 0 16px}
+input.nm~.hint{margin-top:10px}
+.two button:disabled{opacity:.4;cursor:default}
+label.nm{display:block;font-size:14px;color:var(--dim);margin-top:14px}
+input.nm{width:100%;height:48px;margin-top:6px;padding:0 14px;border-radius:10px;border:1px solid #ffffff66;background:#ffffff1a;font-size:17px;font-weight:500}input.nm:focus{border-color:#fff;outline:1px solid #fff}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .two button{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--s3);border-radius:8px;min-height:50px;font-weight:500}
 .learn .two button{border-radius:25px}
@@ -241,8 +245,8 @@ h3.sec{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.02em;marg
 .web .body{padding:32px clamp(24px,6vw,96px) 48px}
 .web .shelf:first-child{margin-top:0}
 .web .shelf{margin-top:44px}.web h3.sec{font-size:26px}
-.web .tiles,.web .faces{margin:0;padding:0;gap:20px;flex-wrap:wrap;overflow:visible}
-.web .tiles{display:grid;grid-template-columns:repeat(6,minmax(0,220px))}
+.web .tiles,.web .faces{margin:0;padding:0;gap:clamp(12px,1.3vw,20px);flex-wrap:wrap;overflow:visible}
+.web .tiles{display:grid;grid-template-columns:repeat(6,minmax(146px,220px));overflow-x:auto}
 .web .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:2px 28px}
 .web .rows .row{padding:6px 8px;margin-left:-8px}
 .web .narrow{width:100%;max-width:760px;margin:0 auto}
