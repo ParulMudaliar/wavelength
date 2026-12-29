@@ -161,5 +161,14 @@ const combine=async(text,ai,taste)=>{const s=await read(text,taste,nobody);const
  return{...ai,text,heavy:ai.heavy||s.heavy,needs:[...new Set([...ai.needs,...s.needs])],...(blank?{f:s.f,t:s.t,sit:s.sit}:{})}};
 // "You are clueless about life" sounds like a verdict. A feeling is something you have right now, not who you are
 const kind=h=>String(h).trim().replace(/^you(?: are|['’]re) (?!feeling|not\b|in\b|a\b|an\b|the\b|at\b|on\b|up\b|home\b|about\b|done\b|ready\b|looking|\w+ing\b)/i,'You’re feeling ');
-globalThis.WL={native,clear,kind,fromAI,combine,NOW,AFTER,LANGS,HEAVY,norm,sim,pick,read,settle,phrases,whole};
+// Someone who has no mood, or can't name it. They get Tune in, which plays songs and lets them choose by ear, instead of being
+// asked again for the one thing they can't give. "Mood off" is a feeling (low), so it never counts. Everything else in the
+// sentence has to be small talk: an artist, a feeling or a worry means the normal reader takes over
+const SMALL=new Set(("i i'm im am me my mera mere meri mujhe hai h he ye yaar bro man dude hi hello hey please pls so but and or to be honest honestly tbh really exactly even just at all right now today tonight currently actually the a time have got have have has there is in no not dont without know sure unsure idea idk dunno tell say decide explain describe name cant pata nahi nahin nhi nai kya kaisa konsa kaunsa kar raha rahi lag aaj abhi kuch bhi koi hi sunu sunna sunao suna bajao laga lagao gaana gaane entha oru um illa illai ledu ledhu theriyala teliyadu enaku naku play something anything whatever songs song music some you choose pick surprise for of it it's its feel feeling feelings how what which kind type that particular specific special clear real mood moodum moodu listen hear want wanna should uh hmm well maybe also any").split(' '));
+const nomood=raw=>{const said=plain(raw);if(HEAVY.test(said))return false;
+ const t=native(said).toLowerCase().replace(/\b(do not|don't|haven't|do'nt)\b/g,'dont').replace(/\b(can't|cannot|can not)\b/g,'cant').replace(/\bmu+d(?=\b|um)/g,'mood').replace(/[^\p{L}\p{M}']+/gu,' ').trim();if(!t||HEAVY.test(t))return false;
+ const w=t.split(' '),none=/\bmood/.test(t)&&/\b(no|not|dont|without|nahi|nahin|nhi|nai|illai?|ledh?u)\b/.test(t)&&!/\bthe mood\b|\bmood (for|to|of)\b/.test(t),
+  lost=/\b(dont( \w+)? know|not sure|unsure|no idea|idk|dunno|pata (nahi|nahin|nhi)|theriyala|teliyadu)\b/.test(t)||/\bcant( \w+)? (tell|say|decide|explain|describe|name)\b/.test(t)&&/\b(feel\w*|mood|listen|hear|play)\b/.test(t);
+ return(none||lost)&&!/\bwant\b(?! to (listen|hear|play|feel)\b)|\bknow (the |any |that |song)/.test(t)&&w.every(x=>SMALL.has(x))};
+globalThis.WL={nomood,native,clear,kind,fromAI,combine,NOW,AFTER,LANGS,HEAVY,norm,sim,pick,read,settle,phrases,whole};
 })();

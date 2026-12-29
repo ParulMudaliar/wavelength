@@ -107,7 +107,7 @@ const curve=(p,s,e,n=8,hold=.12)=>Array.from({length:n},(_,i)=>{const x=i/Math.m
 const fill=(g,used,ban,near)=>g.map(v=>{let b=-1,d=1e9;T.forEach((t,i)=>{if(used.includes(i)||ban.includes(t.artist))return;const c=Math.abs(t.lift-v)-(near.includes(i)?3:0);if(c<d){d=c;b=i}});if(b>=0)used.push(b);return b}).filter(i=>i>=0);
 /* ---------- remembering: only what the person chose to keep, and only for a similar mood ---------- */
 const both=o=>o.length<2?o.join(''):o.slice(0,-1).join(', ')+' and '+o.at(-1);
-const zone=v=>v<34?'soft':v<62?'middle':'lively',moment=r=>/start/i.test(r.now)?'to '+zone(r.g):'from '+zone(r.s);
+const zone=v=>v<34?'soft':v<62?'middle':'lively',moment=r=>r.tuned?'tuned '+zone(r.s):/start/i.test(r.now)?'to '+zone(r.g):'from '+zone(r.s);
 const recall=r=>{const m=S.learned.filter(x=>x.moment==moment(r)),asked=n=>r.artists.some(a=>sim(a.name,n)>=.85);
  return{slow:m.some(x=>x.slow),early:m.some(x=>x.early),ban:[...new Set(m.flatMap(x=>x.ban))].filter(n=>!asked(n)),songs:m.flatMap(x=>x.songs)}};
 const recallText=r=>{const m=recall(r),o=[];if(m.slow&&Math.abs(r.s-r.g)>=8)o.push('starting slower');const gone=m.ban.filter(n=>T.some(t=>t.artist==n));if(gone.length)o.push('leaving out '+gone.join(' and '));const here=m.songs.filter(x=>T.some(t=>t.id==x.id));if(here.length)o.push(here.length==1?`skipping “${here[0].title}”`:`skipping ${here.length} songs that weren’t you`);if(m.early)o.push('checking in sooner');return both(o)};
@@ -158,14 +158,14 @@ const reroute=(kind,arg)=>{const snap=JSON.stringify({...S,sheet:'',undo:null,pi
 // What this route taught us, in a form the next route can actually use
 const lesson=()=>{const f=S.fixd,skipped=S.skip.map(i=>T[S.q[i]]).map(t=>({id:t.id,title:t.title}));return{slow:S.slow||f=='It moved too fast',early:S.turned,ban:S.ban.filter(b=>!S.mem.ban.includes(b)),songs:f=='The songs weren’t me'?skipped:S.nope}};
 const lessonText=()=>{const L=lesson(),o=[];if(L.slow)o.push('start slower');if(L.ban.length)o.push('leave out '+L.ban.join(' and '));if(L.songs.length)o.push(L.songs.length==1?`skip “${L.songs[0].title}”`:`skip the ${L.songs.length} songs that weren’t you`);if(L.early)o.push('check in sooner, because your mood turned partway');
- const w=S.r.pick?`you play “${S.r.pick}”`:/start/i.test(S.r.now)?`you want to feel ${S.r.goal.toLowerCase()}`:`you’re feeling ${S.r.now.toLowerCase()}`;return o.length?`Next time ${w}, I’ll ${both(o)}.`:S.fixd=='The songs weren’t me'?'You didn’t skip any songs, so I don’t know which ones missed. Try “+ Artist” next time.':`This route works when ${w}.`};
+ const w=S.r.tuned?`you tune in to something ${{soft:'soft',middle:'in between',lively:'lively'}[zone(S.r.s)]}`:S.r.pick?`you play “${S.r.pick}”`:/start/i.test(S.r.now)?`you want to feel ${S.r.goal.toLowerCase()}`:`you’re feeling ${S.r.now.toLowerCase()}`;return o.length?`Next time ${w}, I’ll ${both(o)}.`:S.fixd=='The songs weren’t me'?'You didn’t skip any songs, so I don’t know which ones missed. Try “+ Artist” next time.':`This route works when ${w}.`};
 // Keeping a route keeps its songs, minus the ones they skipped, plus a few spares so it can still be rerouted
 // A saved route is like a small playlist: it gets a name, which can be changed now or later
 const FULL=50;
 // No name, no saving: the button rests and a line says why. Nothing is deleted
 const needName=i=>{const none=!i.value.trim(),b=$(i.id=='rname'?'[data-a=keep][data-v=yes]':'.sheet [data-a=close]'),p=$('#noname');if(b)b.disabled=none;if(p)p.hidden=!none;i.setAttribute('aria-invalid',none);return none};
 const NONAME='<p class="hint" id="noname" role="status" hidden>Give your route a name to save it.</p>';
-const nameOf=()=>S.r.pick?`More like “${S.r.pick}”`:(S.r.now==S.goal?'Feeling '+S.goal.toLowerCase():S.r.now+' to '+S.goal.toLowerCase())+(only()?', '+only():'');
+const nameOf=()=>S.r.pick?`More like “${S.r.pick}”`:(S.r.tuned&&S.r.now==S.goal?TUNED:S.r.now==S.goal?'Feeling '+S.goal.toLowerCase():S.r.now+' to '+S.goal.toLowerCase())+(only()?', '+only():'');
 const keepSongs=()=>{let at=S.q.map((_,i)=>i).filter(i=>!S.skip.includes(i));if(at.length<4)at=S.q.map((_,i)=>i);const flat=i=>{const{id,title,artist,cover,link,raw,lift}=T[i];return{id,title,artist,cover,link,raw,lift,preview:'',at:0}},mine=at.map(i=>S.q[i]),{removed,...r}=S.r;r.tour=false;
  return{id:Date.now(),songs:mine.map(flat),spare:T.map((_,i)=>i).filter(i=>!S.q.includes(i)).slice(0,16).map(flat),g:at.map(i=>S.g[i]),r,goal:S.goal}};
 const replay=v=>{const k=S.saved.find(x=>x.id==v);if(!k)return;run++;T=[...k.songs,...k.spare].map(t=>({...t}));cur='';
@@ -177,18 +177,18 @@ const hold=()=>{if(S.r.tour||S.scr=='load')return;if(!S.q.length||S.kept){if(hel
  const now=JSON.stringify({songs:all.map(i=>FLAT(T[i])),n:S.q.length,done:S.scr=='done',s:{r,why,p:S.p,g:S.g,i:S.i,goal:S.goal,asked:S.asked,skip:S.skip,heard:S.heard,ban:S.ban,old:S.old,msg:'',slow:S.slow,nope:S.nope,turned:S.turned,mem:S.mem,hid:S.hid,ans:S.ans,fixd:S.fixd}});
  if(now!=held){held=now;store.set('wl-now',JSON.parse(now))}};
 let held='';
-const pickUp=()=>{const k=store.get('wl-now',null);if(!k?.songs?.length||!k.s?.r)return;held='-';T=k.songs;Object.assign(S,k.s,{q:Array.from({length:k.n},(_,i)=>i),on:false,sheet:'',undo:null,scr:k.done?'done':'home'})};
+const pickUp=()=>{const k=store.get('wl-now',null);if(!k?.songs?.length||!k.s?.r)return;held='-';T=k.songs;Object.assign(S,k.s,{q:Array.from({length:k.n},(_,i)=>i),on:false,sheet:'',undo:null,scr:k.done?'done':'home'});if(S.r.tuned&&S.q.length==1&&!k.done)S.half=true};
 const finish=()=>{record();if(S.r.pick){S.on=false;S.sheet='';return toast('That’s the end of this mix.')}S.on=false;S.scr='done';S.sheet=''};
 const skip=()=>{if(building())return toast('Finding more songs like this one…');const early=au.currentTime<15;if(!early)enjoyed();S.quick=early?S.quick+1:0;topUp();if(S.i>=S.q.length-1)return finish();if(S.quick>=(S.mem.early?1:2)&&S.asked<2){S.asked++;S.sheet='why';return}S.skip.push(S.i);S.i++;S.fresh=false;S.msg=''};
 
 /* ---------- playing ---------- */
 const au=new Audio();au.preload='auto';let cur='',busy=false;
-const sync=async()=>{const t=T[S.q[S.i]],want=S.on&&t&&S.scr!='done'&&S.scr!='load';au.volume=S.sheet?.25:1;au.muted=!S.snd;if(!want){au.pause();if(!t||S.scr=='done')cur='';return}
+const sync=async()=>{if(S.scr=='tune')return;const t=T[S.q[S.i]],want=S.on&&t&&S.scr!='done'&&S.scr!='load';au.volume=S.sheet?.25:1;au.muted=!S.snd;if(!want){au.pause();if(!t||S.scr=='done')cur='';return}
  if(cur!=t.id){cur=t.id;au.pause();if(!t.preview||Date.now()-t.at>6e5)await refresh(t).catch(()=>0);if(cur!=t.id)return;if(!t.preview)return miss();au.src=t.preview}
  try{await au.play();busy=false}catch(e){if(e.name=='NotAllowedError'){S.on=false;draw()}}};
 const miss=()=>{if(busy){S.on=false;busy=false;toast('Songs aren’t loading right now. Check your connection.');return draw()}busy=true;cur='';next()};
 const next=()=>{if(building()){au.currentTime=0;cur='';return sync()}S.quick=0;S.fresh=false;S.msg='';topUp();if(S.i<S.q.length-1)S.i++;else finish();draw()};
-au.onended=()=>{enjoyed();next();record()};au.onerror=()=>{if(S.on&&cur)miss()};
+au.onended=()=>{if(tn.open){au.currentTime=0;if(tn.on)au.play().catch(()=>{});return}enjoyed();next();record()};au.onerror=()=>{if(tn.open){if(cur){cur='';tn.on=false;tuneShow();toast('That song isn’t playing. Try the next one.')}}else if(S.on&&cur)miss()};
 const tick=()=>{const b=$('#rb')||$('#pb'),n=$('#pt'),here=S.q.length&&cur==T[S.q[S.i]]?.id,t=here?au.currentTime:0;if(b)b.style.width=t/(au.duration||30)*100+'%';if(n)n.textContent=mmss(t)};
 au.ontimeupdate=tick;
 const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
@@ -209,7 +209,7 @@ const isBlank=i=>{const n=12,c=document.createElement('canvas');c.width=c.height
 document.addEventListener('load',e=>{const i=e.target;if(i.tagName!='IMG'||!i.crossOrigin||!i.closest('.art'))return;try{if(isBlank(i)){blank.add(pic(i.src));store.set('wl-blank',[...blank].slice(-200));i.outerHTML=own({lift:+i.dataset.lift})}}catch{}},true);
 // if the picture can't be checked, show it as it is
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName=='IMG'&&i.crossOrigin&&i.closest('.art')){i.removeAttribute('crossorigin');i.src=i.src}},true);
-const I={mic:'M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v4',edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',exp:'M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z',lib:'M4 6h11M4 11h11M4 16h6M17 8v9m0 0a2 2 0 11-2-2h2M17 8l4 1',sam:'M5 4h14v16H5zM10 9l5 3-5 3z',down:'M6 9l6 6 6-6',up:'M6 15l6-6 6 6',back:'M15 5l-7 7 7 7',go:'M5 12h14M13 6l6 6-6 6',find:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',sound:'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6a8 8 0 010 12',mute:'M4 9v6h4l5 4V5L8 9zM16 9.5l5 5m0-5l-5 5',clock:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3.5 2',swap:'M4 8h13l-3-3M20 16H7l3 3',turn:'M5 20v-7a4 4 0 014-4h10M15 5l4 4-4 4',out:'M14 5h5v5M19 5l-9 9M17 14v5H5V7h5',x:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14'};
+const I={tune:'M4 8h9M17 8h3M15 6v4M4 16h3M11 16h9M9 14v4',mic:'M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v4',edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',exp:'M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z',lib:'M4 6h11M4 11h11M4 16h6M17 8v9m0 0a2 2 0 11-2-2h2M17 8l4 1',sam:'M5 4h14v16H5zM10 9l5 3-5 3z',down:'M6 9l6 6 6-6',up:'M6 15l6-6 6 6',back:'M15 5l-7 7 7 7',go:'M5 12h14M13 6l6 6-6 6',find:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',sound:'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6a8 8 0 010 12',mute:'M4 9v6h4l5 4V5L8 9zM16 9.5l5 5m0-5l-5 5',clock:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3.5 2',swap:'M4 8h13l-3-3M20 16H7l3 3',turn:'M5 20v-7a4 4 0 014-4h10M15 5l4 4-4 4',out:'M14 5h5v5M19 5l-9 9M17 14v5H5V7h5',x:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14'};
 const ic=(n,f)=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="${f||'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`,solid=d=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
 const PL=solid('M8 5v14l11-7z'),PA=solid('M7 5h4v14H7zM13 5h4v14h-4z'),NX=solid('M6 6l9 6-9 6zM16 6h2.5v12H16z'),PV=solid('M18 6l-9 6 9 6zM5.5 6H8v12H5.5z');
 const wide=()=>S.view!='phone'&&matchMedia('(min-width:900px)').matches;
@@ -218,22 +218,23 @@ const eq='<b class="eq" aria-hidden="true"><i></i><i></i><i></i></b>';
 // The route is the progress bar: eight pieces, one for each song. Played songs are full, skipped ones are faint, and the
 // piece that is filling is what you hear. The sea behind it carries the feeling. At the start and after a reroute,
 // the songs ahead show their own colours for a moment, so you see where the route goes
-const toGo=()=>{const n=S.q.length-1-S.i,far=Math.abs(S.g[0]-S.g.at(-1))>=8&&S.goal!='In between';return!n?'Last song':far?`${n} song${n>1?'s':''} until ${esc(S.goal.toLowerCase())}`:`${n} more song${n>1?'s':''}`};
-const pieces=end=>S.q.map((x,i)=>{const now=i==S.i&&!end,past=end||i<S.i,k=S.skip.includes(i)?'sk':now?'cu':past?(S.heard.includes(i)?'pl':'un'):'up';return`<i class="${k}" style="--m:${tint(S.g[i])};--n:${i};--d:${Math.max(0,i-S.i)*70}ms">${now?'<u id="rb"></u>':''}</i>`}).join('');
+const count=()=>building()&&S.r.tuned?8:S.q.length;
+const toGo=()=>{if(building())return'Finding 7 more like this';const n=S.q.length-1-S.i,far=Math.abs(S.g[0]-S.g.at(-1))>=8&&S.goal!='In between';return!n?'Last song':far?`${n} song${n>1?'s':''} until ${esc(S.goal.toLowerCase())}`:`${n} more song${n>1?'s':''}`};
+const pieces=end=>S.q.map((x,i)=>{const now=i==S.i&&!end,past=end||i<S.i,k=S.skip.includes(i)?'sk':now?'cu':past?(S.heard.includes(i)?'pl':'un'):'up';return`<i class="${k}" style="--m:${tint(S.g[i])};--n:${i};--d:${Math.max(0,i-S.i)*70}ms">${now?'<u id="rb"></u>':''}</i>`}).join('')+(building()&&!end?Array.from({length:8-S.q.length},(_,i)=>`<i class="up" style="--m:${tint(S.r.s)};--n:${i+1};--d:0ms"></i>`).join(''):'');
 const route=end=>{const bar=`<span class="pcs ${S.fresh?'fresh':''}">${pieces(end)}</span>`;
  if(end)return`<section class="route fini"><span class="pcs col">${pieces(1)}</span><div class="ends"><span>${esc(S.r.now)}</span>${S.r.now==S.goal?'':`<span>${esc(S.goal)}</span>`}</div></section>`;
- return`<section class="route" data-new>${wide()?`<div class="hit" role="img" aria-label="Song ${S.i+1} of ${S.q.length}">${bar}</div>`:`<button class="hit" data-a="queue" aria-label="Song ${S.i+1} of ${S.q.length}. Open Up next">${bar}</button>`}<div class="say">${S.msg?`<span class="did" role="status">${esc(S.msg)}</span><button data-a="undo">Undo</button>`:`<span>${toGo()}</span>`}</div></section>`};
+ return`<section class="route" data-new>${wide()?`<div class="hit" role="img" aria-label="Song ${S.i+1} of ${count()}">${bar}</div>`:`<button class="hit" data-a="queue" aria-label="Song ${S.i+1} of ${count()}. Open Up next">${bar}</button>`}<div class="say">${S.msg?`<span class="did" role="status">${esc(S.msg)}</span><button data-a="undo">Undo</button>`:`<span>${toGo()}</span>`}</div></section>`};
 // The sea: three soft layers of water behind the player. Still for calm songs, rolling for lively ones. The bar says how far,
 // the sea says how it feels. It keeps its place between redraws, so a new song or a reroute changes the water slowly
 const SEA=[[0,[98,146,255]],[30,[160,130,255]],[50,[240,100,172]],[70,[240,112,70]],[100,[232,150,48]]];
 const W={v:null,phase:0,flow:0,at:0,run:false,still:matchMedia('(prefers-reduced-motion:reduce)')};
 const mid=(a,b,t)=>a+(b-a)*Math.max(0,Math.min(1,t)),clear=(c,a)=>c.replace(')',` / ${a})`);
-const paint=now=>{const c=$('.sea');if(!c||S.scr!='paths'&&!S.q.length){W.run=false;return}W.run=true;
+const paint=now=>{const c=$('.sea');if(!c||!['paths','tune'].includes(S.scr)&&!S.q.length){W.run=false;return}W.run=true;
  const dt=Math.max(0,Math.min(.05,(now-W.at)/1000||0));W.at=now;if(S.scr=='paths')voyage(c,dt);else water(c,dt);requestAnimationFrame(paint)};
 const fit=(c,w,h)=>{const d=Math.min(2,devicePixelRatio||1);if(c.width!=Math.round(w*d)||c.height!=Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return x};
-const water=(c,dt)=>{const w=c.clientWidth,h=c.clientHeight,goal=S.g[S.i]??40,still=W.still.matches,soft=t=>still?1:1-Math.exp(-dt*t);
- W.v=W.v==null?goal:W.v+(goal-W.v)*soft(1.3);W.flow+=((S.on?1:0)-W.flow)*soft(1.6);const e=W.v/100;if(!still)W.phase+=dt*mid(.55,3.4,e)*mid(.14,1,W.flow);
- const x=fit(c,w,h),big=w>700,top=big?h*.56:($('.now')?.offsetTop||h*.6)-26,light=tint(W.v,1,SEA);
+const water=(c,dt)=>{const w=c.clientWidth,h=c.clientHeight,tuning=S.scr=='tune',goal=tuning?LEVEL[tn.at]:S.g[S.i]??40,still=W.still.matches,soft=t=>still?1:1-Math.exp(-dt*t);
+ W.v=W.v==null?goal:W.v+(goal-W.v)*soft(1.3);W.flow+=(((tuning?tn.on:S.on)?1:0)-W.flow)*soft(1.6);const e=W.v/100;if(!still)W.phase+=dt*mid(.55,3.4,e)*mid(.14,1,W.flow);
+ const x=fit(c,w,h),big=w>700,top=tuning&&$('.stops')?$('.stops').getBoundingClientRect().bottom-$('#phone').getBoundingClientRect().top-(big?54:34):big?h*.56:($('.now')?.offsetTop||h*.6)-26,light=tint(W.v,1,SEA);
  [[0,1,.26,0],[2.1,.8,.28,1],[4.4,.62,.32,2.1]].forEach(([o,sp,al,row],j)=>{const tall=mid(big?10:8,big?32:26,e)*(1-j*.12)*mid(.55,1,W.flow),long=(big?mid(1000,560,e):mid(w*1.25,w*.62,e))*(1+j*.22),y=top+row*(big?46:36);
   x.beginPath();x.moveTo(0,h);for(let p=0;p<=w+4;p+=4)x.lineTo(p,y+Math.sin(p/long*6.283-W.phase*sp+o)*tall+Math.sin(p/long*11.3-W.phase*sp*1.35+o*2)*tall*.38);x.lineTo(w+4,h);x.closePath();
   const g=x.createLinearGradient(0,y-tall,0,h);g.addColorStop(0,clear(light,al*mid(.9,.54,(e-.3)/.4)));g.addColorStop(1,clear(light,.03));x.fillStyle=g;x.fill()})};
@@ -260,7 +261,7 @@ const ctl=()=>`<div class="ctl"><button class="ic" data-a="prev" aria-label="Pre
 const seg=`<div class="seg"><button data-a="queue">Up next</button><button disabled title="Not part of this concept">Lyrics</button><button disabled title="Not part of this concept">Related</button></div>`;
 const NAV=[['home','Home'],['sam','Samples'],['exp','Explore'],['lib','Library']];
 const tabs=c=>`<nav class="tabs" aria-label="App">${NAV.map(([k,n])=>`<button data-a="tab" data-v="${k}" ${c==k?'aria-current="page"':k=='sam'||k=='exp'?'disabled title="Not part of this concept"':''}>${ic(k,c==k&&k=='home'?'currentColor':'')}${n}</button>`).join('')}</nav>`;
-const where=()=>S.r.pick?esc(T[S.q[S.i]].artist):`${esc(S.r.now)} to ${esc(S.goal.toLowerCase())}, ${S.i+1} of ${S.q.length}`;
+const where=()=>S.r.pick?esc(T[S.q[S.i]].artist):`${esc(S.r.now)}${S.r.now==S.goal&&S.r.tuned?'':' to '+esc(S.goal.toLowerCase())}, ${S.i+1} of ${count()}`;
 const mini=()=>live()?`<div class="mini"><div class="bar"><i id="pb"></i></div><button class="keepr" data-a="open" aria-label="Open player">${art(T[S.q[S.i]])}<span class="t"><strong>${esc(T[S.q[S.i]].title)}</strong><small>${where()}</small></span></button><button class="ic" data-a="pp" aria-label="${S.on?'Pause':'Play'}">${S.on?PA:PL}</button></div>`:'';
 // The bar along the bottom of the web version
 const dock=()=>{if(!live())return'';const t=T[S.q[S.i]],o=S.scr=='play'||S.scr=='queue';return`<footer class="dock">${o&&!S.r.pick?'':'<div class="bar"><i id="pb"></i></div>'}${ctl()}<span class="tm"><span id="pt">0:00</span> / 0:30</span><button class="keepr" data-a="${o?'home':'open'}" aria-label="${o?'Close':'Open'} player">${art(t)}<span class="t"><strong>${esc(t.title)}</strong><small>${esc(t.artist)}</small></span></button><div class="end">${full(t)}<button class="ic" data-a="snd" aria-label="${S.snd?'Mute':'Unmute'}">${ic(S.snd?'sound':'mute')}</button><button class="ic" data-a="${o?'home':'open'}" aria-label="${o?'Minimise':'Open'} player">${ic(o?'down':'up')}</button></div></footer>`};
@@ -283,8 +284,8 @@ const TALKFIX={'not-allowed':['The microphone is blocked','Allow the microphone 
 const later=(k,ms,f)=>{clearTimeout(talk.timers[k]);talk.timers[k]=setTimeout(f,ms)},calm=()=>Object.values(talk.timers).forEach(clearTimeout);
 const talkShow=()=>{const b=$('#mic'),i=$('#mood'),l=$('#lim');if(!b||!i)return;b.classList.toggle('live',talk.on);b.innerHTML=talk.on?'<b class="tk" aria-hidden="true"><i></i><i></i><i></i></b>':ic('mic');b.setAttribute('aria-label',talk.on?'Stop listening':'Speak instead of typing');i.placeholder=talk.on?'Listening':talk.note||i.dataset.ph;i.classList.toggle('note',!talk.on&&!!talk.note);const say=talk.on?'Listening':talk.note;if(l.textContent!=say)l.textContent=say};
 const talkEnd=(say=true)=>{calm();const had=talk.r,back=talk.resume,err=talk.err;Object.assign(talk,{on:false,r:null,resume:false,err:''});if(!say)try{had?.abort()}catch{}
- if(back&&S.scr!='load')S.on=true;if(!say)return;const t=talk.text;draw();if($('#mood')&&t)$('#mood').value=t;limit();if(t)$('.ask .go')?.focus({preventScroll:true});else if(TALKFIX[err]){S.sheet='voice';S.vo=err;draw()}else{talk.note=(TALKERR[err]||TALKERR['no-speech'])[wide()?0:1];talkShow();later('note',7000,()=>{talk.note='';talkShow()})}};
-const talkStart=()=>{hush();calm();talk.note='';const r=new Rec,indian=S.langs.some(l=>!/English|Korean|Spanish/.test(l));Object.assign(r,{lang:indian?'en-IN':/^en/i.test(navigator.language)?navigator.language:'en-US',interimResults:true,continuous:false,maxAlternatives:1});
+ if(back&&S.scr!='load')S.on=true;if(talk.tune&&S.scr=='tune'&&tn.open)tunePlay();talk.tune=false;if(!say)return;const t=talk.text;draw();if($('#mood')&&t)$('#mood').value=t;limit();if(t)$('.ask .go')?.focus({preventScroll:true});else if(TALKFIX[err]){S.sheet='voice';S.vo=err;draw()}else{talk.note=(TALKERR[err]||TALKERR['no-speech'])[wide()?0:1];talkShow();later('note',7000,()=>{talk.note='';talkShow()})}};
+const talkStart=()=>{hush();talk.tune=tn.open&&tn.on;if(talk.tune)tuneStop();calm();talk.note='';const r=new Rec,indian=S.langs.some(l=>!/English|Korean|Spanish/.test(l));Object.assign(r,{lang:indian?'en-IN':/^en/i.test(navigator.language)?navigator.language:'en-US',interimResults:true,continuous:false,maxAlternatives:1});
  const mine=f=>e=>{if(talk.r==r)f(e)};
  r.onresult=mine(e=>{talk.text=Array.from(e.results,x=>x[0].transcript).join(' ').replace(/\s+/g,' ').trim().slice(0,200);const i=$('#mood');if(i&&talk.text){i.value=talk.text;i.scrollLeft=i.scrollWidth}clearTimeout(talk.timers.first);later('quiet',1800,()=>talkStop())});
  r.onerror=mine(e=>{talk.err=e.error;if(e.error!='no-speech'&&e.error!='aborted')talkEnd()});r.onend=mine(()=>talkEnd());
@@ -310,6 +311,7 @@ setup:()=>`<div class="body narrow"><h2 class="big">What do you listen to?</h2><
 <h3 class="sec">Anyone you always go back to?</h3>${S.likes.length?`<div class="who" style="margin-bottom:12px">${S.likes.map(a=>`<button data-a="unlike" data-v="${esc(a.name)}" aria-label="Remove ${esc(a.name)}"><img src="${esc(a.pic)}" alt="">${esc(a.name)} ×</button>`).join('')}</div>`:''}<div class="field">${ic('find')}<input id="who" data-to="like" autocomplete="off" aria-label="Search for an artist" placeholder="Type any artist"></div>${sug()}</div><div class="foot"><button class="cta" data-a="done">${S.langs.length||S.likes.length?'Continue':'Skip for now'}</button></div>`,
 home:()=>`${wide()?'':`<div class="top">${brand}${langs()}</div>`}<div class="body">${wide()?'':ask()}
 <section class="shelf"><h3 class="sec" data-new="in">Start from a feeling</h3><div class="ex tiles">${EX.map((x,i)=>`<button type="button" data-a="say" data-v="${esc(x)}"><span class="art">${scene(EXT[i])}</span><strong>“${esc(x)}”</strong></button>`).join('')}</div></section>
+<button class="unsure" type="button" data-a="tune" data-new>${ic('tune')}<span class="t"><strong>Not sure how you feel?</strong><small>Tune in and stop when a song feels right</small></span><span class="gob">Tune in</span></button>
 <section class="shelf"><h3 class="sec">Quick picks</h3><div class="rows picks">${pickList().slice(0,wide()?12:6).map((t,i)=>`<button class="row" data-a="pick" data-v="${i}">${art(t)}<span class="t"><strong>${esc(t.title)}</strong><small>${esc(t.artist)}</small></span></button>`).join('')}</div></section>
 ${saved()}${S.likes.length?`<section class="shelf"><h3 class="sec">Lighter songs from</h3><div class="faces">${S.likes.map(a=>face(a,'light')).join('')}</div></section>`:''}</div>`,
 load:()=>{const l=S.load;return`${wide()?'':top('','home','back')}<div class="wait">${l.err?`<h2 class="big">${esc(l.err)}</h2><button class="cta" data-a="${l.ask?'edit':'say'}" data-v="${esc(l.text)}">${l.ask?'Change what I typed':'Try again'}</button><button class="plain" data-a="home">Back to home</button>`:`<div class="wall" id="wall">${l.ok.slice(-12).map(art).join('')}</div><h2 class="big" id="lm" aria-live="polite">${esc(l.msg)}</h2><p class="hint">Checking how soft or lively each song really sounds.</p>`}</div>`},
@@ -318,12 +320,16 @@ paths:()=>{const r=S.r,e=paths(r.s,r.g),w=ways()[S.p],a=T[w.q[0]],z=T[w.q.at(-1)
 <section class="ways"><h3 class="sec" data-new="in">${r.best?'How should we get there?':'What would help right now?'}</h3><div class="opts">${P.map((_,i)=>{const p=way(r,i);return`<button class="path" data-a="path" data-v="${i}" aria-pressed="${S.p==i}"><strong>${p[0]}</strong><small>${p[1]}</small></button>`}).join('')}</div></section></div>
 <section class="trip" aria-label="Your 8 songs"><div class="boats">${w.q.map((x,i)=>`<button class="boat ${S.dealt==S.p?'':'new'}" data-a="sip" data-v="${x}" style="--n:${i}" aria-label="Hear ${esc(T[x].title)} by ${esc(T[x].artist)}">${art(T[x])}<b>${PL}</b></button>`).join('')}</div>
 <div class="shore fix"><button data-a="fixnow"><small>Now</small><strong>${/start/i.test(r.now)?'Tell me':esc(r.now)}${ic('down')}</strong></button><div class="mid"><button class="cta" data-a="start">${PL}Start my route</button><p id="sip" aria-live="polite">${sipText()}</p></div><button data-a="fixgoal"><small>After</small><strong>${esc(goalOf(r,S.p))}${ic('down')}</strong></button></div></section>`},
+tune:()=>{const f=tn.five;return`${wide()?'':top('Tune in','home','back')}<div class="body tune"><div><h2 class="big">${tn.err?esc(tn.err):'You don’t have to name it'}</h2><p class="hint">${tn.err?'Try again in a few seconds, or tell me an artist you like.':f.length?'Slide or tap until something feels right':'Finding five songs, from still to lively'}</p></div>${tn.err?`<div class="tact"><button class="cta" data-a="tune">Try again</button><button class="plain" data-a="home">Back to home</button></div>`:`
+<div class="tdial ${f.length?'':'soon'}"><div class="stops">${(f.length?f:LEVEL).map((x,i)=>f.length?`<button class="stop" data-a="stop" data-v="${i}" aria-label="Song ${i+1} of ${f.length}: ${esc(tn.pool[x].title)} by ${esc(tn.pool[x].artist)}">${art(tn.pool[x])}<b>${PL}</b></button>`:`<span class="stop"><span class="art" style="background:${tint(x)}"></span></span>`).join('')}</div>
+<input type="range" id="dial" min="0" max="4" step="1" value="${tn.at}" aria-label="From still to lively" ${f.length?'':'disabled'}><div class="ends"><span>Still</span><span>Lively</span></div></div>
+<p id="tnow" aria-live="polite"></p><div class="tact"><button class="cta" data-a="feels" ${f.length?'':'disabled'}>This feels right</button><button class="plain" data-a="others" ${f.length?'':'disabled'}>Try other songs</button></div>`}</div>`},
 play:()=>{const t=T[S.q[S.i]],big=art({cover:t.cover.replace('250x250','500x500')}),mix=S.r.pick;
  if(wide())return`<div class="player"><div class="lead"><div class="cover">${big}</div>${mix?note():route()}</div><aside class="next"><div class="seg"><button aria-current="true" data-a="queue">Up next</button><button disabled title="Not part of this concept">Lyrics</button><button disabled title="Not part of this concept">Related</button></div><div class="body">${list()}</div></aside></div>`;
  return`<div class="player">${top(S.r.pick?'Now playing':'Your route','home','down',`<button class="ic" data-a="snd" aria-label="${S.snd?'Mute':'Unmute'}">${ic(S.snd?'sound':'mute')}</button>`)}<div class="play"><div class="cover">${big}</div>
 <div class="now"><div class="t"><h2>${esc(t.title)}</h2><p>${esc(t.artist)}</p></div>${full(t)}</div>${mix?`<div><div class="bar"><i id="pb"></i></div><div class="tm"><span id="pt">0:00</span><span>0:30</span></div></div>${note()}`:route()}${ctl()}
 ${seg}</div></div>`},
-queue:()=>wide()?V.play():`${top('Up next','open','down')}<div class="body">${S.r.pick?note():`<div class="ends"><span>${swatch(S.g[0])}${esc(S.r.now)}</span><span>${swatch(S.g.at(-1))}${esc(S.goal)}</span></div>${note()}`}${list()}</div>`,
+queue:()=>wide()?V.play():`${top('Up next','open','down')}<div class="body">${S.r.pick?note():`<div class="ends"><span>${swatch(S.g[0])}${esc(S.r.now)}</span>${S.r.now==S.goal&&S.r.tuned?'':`<span>${swatch(S.g.at(-1))}${esc(S.goal)}</span>`}</div>${note()}`}${list()}</div>`,
 done:()=>{const f=S.fixd,l=lessonText(),quit=f=='Music wasn’t what I needed';S.lesson=l;
 return`${wide()?'':top('End of route','home','down')}<div class="body fin"><div class="post ${last=='done'?'':'in'}">${scene(sceneOf(S.g[0],S.g.at(-1),S.goal),'live')}${route(1)}</div><div class="side"><section><h2 data-new="in">${S.r.now==S.goal?'Did that feel right?':'Did we get you there?'}</h2><div class="ans">${[['yes','Yes, I feel it'],['close','Close'],['no','Not really']].map(([k,n])=>`<button data-a="ans" data-v="${k}" aria-pressed="${S.ans==k}">${n}</button>`).join('')}</div>
 ${S.ans=='no'&&!f?`<div class="learn"><small class="hint">What was missing?</small><div class="ans col">${['It moved too fast','The songs weren’t me','Music wasn’t what I needed'].map(x=>`<button data-a="miss" data-v="${x}">${x}</button>`).join('')}</div></div>`:S.ans?`<div class="learn"><small class="hint">${S.kept=='no'?'Forgotten':S.kept?'Saved for next time':'What I’d remember'}</small><p>${S.kept=='no'?'Nothing from this route was kept.':quit?'Some days need something other than a playlist. I won’t adjust your music for this one.':esc(l)}</p>${S.kept=='yes'&&S.ans!='no'?`<p class="hint">Saved as “${esc(S.saved[0]?.n||'')}”. You can rename it any time in your Library.</p>`:''}${S.kept||quit?`<button class="cta" data-a="home">Back to home</button>`:S.ans=='no'?`<div class="two"><button class="hot" data-a="keep" data-v="yes">Keep</button><button data-a="keep" data-v="no">Forget</button></div>`:`<label class="nm" for="rname">Name this route</label><input class="nm" id="rname" maxlength="40" autocomplete="off" value="${esc(S.named??nameOf())}">${NONAME}${S.saved.length>=FULL?`<p class="hint" style="margin:10px 0 0">Your Library is full at ${FULL} routes. Saving this one removes your oldest, “${esc(S.saved.at(-1).n)}”.</p>`:''}<div class="two"><button class="hot" data-a="keep" data-v="yes">Save route</button><button data-a="keep" data-v="no">Don’t save</button></div>`}</div>`:''}</section>${ended()}</div></div>`},
@@ -343,26 +349,26 @@ voice:()=>`<h2>${TALKFIX[S.vo][0]}</h2><p style="font-size:16px;line-height:1.45
 care:()=>`<h2>This sounds bigger than a playlist</h2><p style="font-size:16px;line-height:1.45;margin:8px 0">I’m glad you said it. Please talk to someone now: a person you trust, or your local emergency number if you might be in danger. You can find a free helpline for your country at <a href="https://findahelpline.com" target="_blank" rel="noopener" class="link">findahelpline.com</a>.</p><button class="cta" data-a="close">Close</button>`};
 let last='',tt,run=0;
 const toast=m=>{$('.toast')?.remove();$('#phone').insertAdjacentHTML('beforeend',`<div class="toast" role="status">${esc(m)}</div>`);clearTimeout(tt);tt=setTimeout(()=>$('.toast')?.remove(),3200)};
-const draw=()=>{const ph=$('#phone'),f=document.activeElement?.id,b=$('.body',ph),y=last==S.scr&&b?b.scrollTop:0,v=$('#mood')?.value,w=wide();
+const draw=()=>{const ph=$('#phone'),f=document.activeElement?.id,b=$('.body',ph),y=last==S.scr&&b?b.scrollTop:0,v=$('#mood')?.value,w=wide(),told=$('.toast',ph);
  // a song counts as heard only once it has been the one playing
  if(S.on&&live()&&S.scr!='load'&&!S.heard.includes(S.i))S.heard.push(S.i);
  const view=V[S.scr](),flat=S.scr=='home'||S.scr=='lib';
- const trip=S.scr=='paths',mood=trip||!S.r.pick&&S.g.length&&['play','queue','done'].includes(S.scr);if(!trip){hush();W.trip=null}ph.style.setProperty('--glow',mood?tint(trip?S.r.s:S.scr=='done'?S.g.at(-1):S.g[S.i],1,ROOM):'#030303');
+ if(tn.open&&S.scr!='tune')tuneClose();const trip=S.scr=='paths',tuning=S.scr=='tune',mood=trip||tuning||!S.r.pick&&S.g.length&&['play','queue','done'].includes(S.scr);if(!trip){hush();W.trip=null}ph.style.setProperty('--glow',mood?tint(tuning?LEVEL[tn.at]:trip?S.r.s:S.scr=='done'?S.g.at(-1):S.g[S.i],1,ROOM):'#030303');
  ph.className=(w?'web':'app')+(mood?' mood':'')+(S.hl?' on':'')+' at-'+S.scr;
- const sea=trip||mood&&(S.scr=='play'||w&&S.scr=='queue');if(!sea||trip)W.v=null;
- ph.innerHTML=(sea?'<canvas class="sea" aria-hidden="true"></canvas>':'')+(trip?'<canvas class="front" aria-hidden="true"></canvas>':'')+(w?head()+rail()+`<main class="main">${view}</main>`+(S.scr=='setup'||S.scr=='load'?'':dock()):view+(flat?mini()+tabs(S.scr):''))+(S.sheet?`<div class="veil"><section class="sheet" role="dialog" aria-label="Question" ${S.sheet=='why'?'data-new':''}>${sheets[S.sheet]()}</section></div>`:'');
- const box=$('.body',ph);if(box)box.scrollTop=y;
+ const sea=trip||tuning||mood&&(S.scr=='play'||w&&S.scr=='queue');if(!sea||trip)W.v=null;
+ ph.innerHTML=(sea?'<canvas class="sea" aria-hidden="true"></canvas>':'')+(trip?'<canvas class="front" aria-hidden="true"></canvas>':'')+(w?head()+rail()+`<main class="main">${view}</main>`+(['setup','load','tune'].includes(S.scr)?'':dock()):view+(flat?mini()+tabs(S.scr):''))+(S.sheet?`<div class="veil"><section class="sheet" role="dialog" aria-label="Question" ${S.sheet=='why'?'data-new':''}>${sheets[S.sheet]()}</section></div>`:'');
+ if(told)ph.append(told);const box=$('.body',ph);if(box)box.scrollTop=y;
  // Up next opens at the song that is playing
  const at=last!=S.scr||last=='play'?S.i:null,row=at!=null&&(S.scr=='queue'||w&&S.scr=='play')?ph.querySelectorAll('.body .row')[at]:null;if(row){const c=row.closest('.body');c.scrollTop=row.offsetTop-c.offsetTop-c.clientHeight/3;}
  if(v&&$('#mood'))$('#mood').value=v;limit();if(last==S.scr&&f&&document.getElementById(f)&&ph.contains(document.getElementById(f)))document.getElementById(f).focus();if(S.sheet)($('.sheet input:not([data-calm])',ph)||$('.sheet button',ph))?.focus({preventScroll:true});
  if(sea&&!W.run){W.at=performance.now();paint(W.at)}else if(trip)voyage($('.sea'),0);if(trip){S.dealt=S.p;sipShow()}
  for(const i of['#rname','#rerun'])if($(i))needName($(i));
  if(talk.on&&!$('#mood'))talkEnd(false);
- hold();last=S.scr;if(S.scr=='play'&&!S.sheet)S.fresh=false;$('#hl').setAttribute('aria-checked',S.hl);document.body.dataset.view=w?'web':'phone';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute&&b.tagName=='BUTTON'&&b.setAttribute('aria-pressed',(b.dataset.view=='web')==w));tick();sync()};
+ hold();last=S.scr;if(S.scr=='play'&&!S.sheet)S.fresh=false;$('#hl').setAttribute('aria-checked',S.hl);document.body.dataset.view=w?'web':'phone';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute&&b.tagName=='BUTTON'&&b.setAttribute('aria-pressed',(b.dataset.view=='web')==w));tick();if(tuning)tuneShow();sync()};
 const keepTaste=()=>store.set('wl-taste',{langs:S.langs,likes:S.likes});
 const picks=async()=>{const k=S.langs.join();if(!k)return;try{const a=mix(await Promise.all(S.langs.slice(0,4).map(l=>byLang(l,[50]).then(a=>a.map(t=>({...t,lang:l}))).catch(()=>[])))).slice(0,12).map(slim);if(a.length&&k==S.langs.join()){S.picks=a;if(S.scr=='home'&&!S.sheet)draw()}}catch{}};
 // words in, route out. `r` skips the reading step when only the artist or language changed
-const go=async(text,r)=>{if(talk.on)talkEnd(false);const me=++run,L=S.load={msg:'Understanding what you said',ok:[],text};S.scr='load';S.on=false;S.sheet='';draw();
+const go=async(text,r)=>{if(!r&&WL.nomood(text))return tuneIn();if(talk.on)talkEnd(false);const me=++run,L=S.load={msg:'Understanding what you said',ok:[],text};S.scr='load';S.on=false;S.sheet='';draw();
  try{r??=await read(text,S.langs);if(me!=run)return;if(r.heavy){S.scr='home';S.sheet='care';return draw()}
  if(r.lost){L.ask=1;L.err=r.missed.length?`I couldn’t find “${r.missed.join('” or “')}”. Check the spelling, or tell me a mood.`:r.lost=='event'?'I’m not sure how that feels for you. Add a mood, like low, calm or happy.':'I didn’t get that. Tell me a mood or an artist.';return draw()}
  L.msg='Finding 8 songs that fit your mood';draw();let shown=0;
@@ -393,6 +399,57 @@ const playPick=async v=>{const t={...pickList()[v]};if(!t.id)return;run++;cur=''
   const kept=T[0];T=pool;Object.assign(T[at],{preview:kept.preview,at:kept.at});const lv=T[at].lift;r.s=r.g=lv;Object.assign(S,{q:[at],g:[lv],building:0});logRoute();
   const more=queueUp(7,lv,[at]);Object.assign(S,{q:[at,...more],g:[lv,...more.map(()=>lv)]});record();draw()}
  catch(e){console.error(e);if(still()){S.building=0;toast('I couldn’t find more songs like this one right now.');draw()}}};
+/* ---------- Tune in: for someone who has no mood, or can't name it ----------
+   Five songs in their languages, from still to lively. They slide or tap until one feels right, and that song becomes the
+   first of eight at the same level. It never guesses a feeling: choosing a quiet song doesn't mean someone is sad.
+   It has its own songs until they choose, so a route that was paused stays safe */
+const LEVEL=[6,28,50,72,94],TUNED='Tuned by ear',HUSH='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+const tn={open:false,pool:[],five:[],at:2,on:false,seen:new Set(),err:'',url:{}};
+const tuneSong=()=>tn.pool[tn.five[tn.at]];
+const tunePool=async()=>{const need=S.langs.length?S.langs.slice(0,4):S.likes.length?[]:['English'],like=shuffle(S.likes).slice(0,3);
+ const[lists,mine,near]=await Promise.all([Promise.all(need.map(l=>byLang(l,[12,50,90]).then(d=>d.map(t=>({...t,lang:l}))).catch(()=>[]))),Promise.all(like.map(a=>byArtist(a,[12,50,90],S.langs).catch(()=>[]))),need.length?[]:Promise.all(like.map(a=>similar(a).catch(()=>[])))]);
+ const old=new Set(S.history.flatMap(h=>h.all)),fresh=d=>[...d.filter(t=>!old.has(t.id)),...d.filter(t=>old.has(t.id))],keys=new Set();
+ // some of their own artists, and the rest from their languages, so it is familiar without being only one singer
+ return[...shuffle(fresh(mix(mine)).slice(0,24)).slice(0,9),...fresh(shuffle(mix([...lists,...near]).slice(0,120)))].filter(t=>{const k=norm(clean(t.title));return!tn.seen.has(t.id)&&!keys.has(k)&&keys.add(k)}).slice(0,32)};
+// One song for each step, never heard in this visit, and five different artists when possible
+const deal=()=>{const out=[],free=tn.pool.map((_,i)=>i).filter(i=>!tn.seen.has(tn.pool[i].id));
+ for(const v of LEVEL){const left=free.filter(i=>!out.includes(i)),other=left.filter(i=>!out.some(j=>sameArtist(tn.pool[i].artist,tn.pool[j].artist))),c=(other.length?other:left).map(i=>[Math.abs(tn.pool[i].lift-v),i]).sort((a,b)=>a[0]-b[0]);const close=c.filter(x=>x[0]<=c[0][0]+7).slice(0,3);if(close.length)out.push(close[Math.floor(Math.random()*close.length)][1])}
+ // still to lively has to be true for the ear, so they stand in measured order
+ return out.sort((a,b)=>tn.pool[a].lift-tn.pool[b].lift)};
+const tuneIn=async more=>{const me=++run;if(talk.on)talkEnd(false);hush();S.on=false;S.sheet='';cur='';if(!more)tn.seen=new Set();Object.assign(tn,{open:true,five:[],at:2,on:true,err:''});
+ // phones only allow sound that starts from a tap, so the player is woken by this tap, while the songs are still loading
+ au.src=HUSH;au.play().catch(()=>{});S.scr='tune';draw();
+ const still=()=>me==run&&S.scr=='tune';
+ try{const left=more?tn.pool.filter(t=>!tn.seen.has(t.id)):[];tn.five=left.length>=12?deal():[];const far=tn.five.some((i,k)=>Math.abs(tn.pool[i].lift-LEVEL[k])>20);
+  if(tn.five.length<5||far){tn.five=[];const raw=await tunePool();if(!still())return;const pool=await listen(raw,32,()=>{});if(!still())return;if(pool.length<5)throw new Error('few');tn.pool=pool;tn.five=deal()}
+  tn.five.forEach(i=>tn.seen.add(tn.pool[i].id));for(const u of Object.values(tn.url))if(u!=au.src)URL.revokeObjectURL(u);tn.url={};draw();tunePlay();
+  // fetch all five now, so sliding between them doesn't wait
+  tn.five.forEach(i=>{const t=tn.pool[i];fetch(t.preview).then(r=>r.ok?r.blob():0).then(b=>{if(b&&still()&&tn.five.includes(i)&&tn.pool[i]==t)tn.url[t.id]=URL.createObjectURL(b)}).catch(()=>{})})}
+ catch(e){console.error(e);if(!still())return;tn.on=false;tn.five=[];tn.err=/few/.test(e.message)?'I couldn’t find enough songs right now.':'The music catalog is busy right now.';draw()}};
+const tunePlay=async()=>{const t=tuneSong();if(!t||!tn.open)return;tn.on=true;tuneShow();au.volume=1;au.muted=!S.snd;if(cur!=t.id){cur=t.id;au.src=tn.url[t.id]||t.preview}
+ try{await au.play()}catch(e){if(e.name!='AbortError'&&cur==t.id&&tn.open){tn.on=false;tuneShow()}}};
+const tuneStop=()=>{tn.on=false;au.pause();tuneShow()};
+const tuneTo=(v,now)=>{v=Math.max(0,Math.min(tn.five.length-1,+v));if(v==tn.at&&now){tn.on?tuneStop():tunePlay();return}if(v==tn.at)return;tn.at=v;tuneShow();clearTimeout(tn.wait);tn.wait=setTimeout(tunePlay,now?0:140)};
+// Sliding changes the screen in place. Drawing it again would drop the thumb from under the finger
+const tuneShow=()=>{const t=tuneSong(),d=$('#dial');if(S.scr!='tune'||!d||!t)return;if(+d.value!=tn.at)d.value=tn.at;d.setAttribute('aria-valuetext',`Song ${tn.at+1} of ${tn.five.length}, ${t.title} by ${t.artist}`);$('#phone').style.setProperty('--glow',tint(LEVEL[tn.at],1,ROOM));
+ document.querySelectorAll('.stop').forEach((b,i)=>{const on=i==tn.at;b.classList.toggle('on2',on);b.setAttribute('aria-pressed',on);b.querySelector('b').innerHTML=on&&tn.on?PA:PL});
+ $('#tnow').innerHTML=`<strong>${esc(t.title)}</strong><small>${esc(t.artist)}</small>`};
+const tuneClose=()=>{tn.open=false;tn.on=false;clearTimeout(tn.wait);au.pause();cur=''};
+// The chosen song plays on without a break, and becomes the first of eight
+const feelsRight=async()=>{const n=tn.five[tn.at],t=tn.pool[n];if(!t)return;run++;clearTimeout(tn.wait);tn.open=false;if(cur!=t.id)cur='';T=tn.pool;const lv=LEVEL[tn.at];
+ const r={text:'',tuned:true,bid:Date.now(),now:TUNED,s:lv,goal:TUNED,g:lv,best:0,hear:'',note:'',artists:[],avoid:[],needs:[],movie:'',langs:S.langs,passed:[...tn.seen].filter(id=>id!=t.id)};
+ Object.assign(S,{r,p:0,g:[lv],q:[n],i:0,on:true,quick:0,asked:0,heard:[],skip:[],ban:[],slow:false,nope:[],turned:false,why:{},old:null,msg:'',sheet:'',undo:null,log:'',ans:'',kept:'',fixd:'',fresh:false,goal:TUNED,hid:0,mem:{slow:false,early:false,ban:[],songs:[]},scr:'play',building:r.bid});S.mem=recall(r);logRoute();draw();
+ const still=()=>S.building==r.bid&&S.r.bid==r.bid;
+ try{const a=await artist(t.artist).catch(()=>0),tag=d=>d.map(x=>({...x,rel:1,...(t.lang?{lang:t.lang}:{})}));
+  const[same,near,wide1]=await Promise.all([a?byArtist(a,[lv],S.langs).catch(()=>[]):[],a&&!t.lang?similar(a).catch(()=>[]):[],like(t,a)]);if(!still())return;
+  const no=new Set([t.id,...r.passed]),seen=new Set([norm(clean(t.title))]),raw=[{...t,artist:{name:t.artist},album:{cover_medium:t.cover}},...[...tag(same).slice(0,8),...tag(near).slice(0,14),...wide1].filter(x=>{const k=norm(clean(x.title));return!no.has(x.id)&&!seen.has(k)&&seen.add(k)}).slice(0,36)];
+  const pool=await listen(raw,37,()=>{});if(!still())return;let at=pool.findIndex(x=>x.id==t.id);if(at<0){pool.unshift({...t});at=0}if(pool.length<8)throw new Error('few');
+  Object.assign(pool[at],{preview:t.preview,at:t.at,lift:lv});T=pool;S.q=[at];S.building=0;tuneFill()}
+ // nothing closer was found: the songs that are already here still match the level
+ catch(e){console.error(e);if(!still())return;S.building=0;tuneFill()}};
+const tuneFill=()=>{const gone=T.map((t,i)=>i).filter(i=>S.r.passed?.includes(T[i].id)||S.mem.songs.some(x=>x.id==T[i].id)),m=queueUp(8-S.q.length,S.r.s,[...gone,...S.q],[...S.ban,...S.mem.ban]);
+ // rather the same singer again than a short route
+ const more=T.map((_,i)=>i).filter(i=>![...gone,...S.q,...m].includes(i)).sort((x,y)=>Math.abs(T[x].lift-S.r.s)-Math.abs(T[y].lift-S.r.s));m.push(...more.slice(0,8-S.q.length-m.length));S.q=[...S.q,...m];S.g=S.q.map(()=>S.r.s);record();draw()};
 const again=()=>{S.r.avoid=S.r.avoid.filter(a=>!S.r.artists.some(b=>b.id==a.id));if(S.r.tour)S.r.text=EX[0];S.r.tour=false;S.r.hear=S.r.artists.length?S.r.now==S.r.goal?`You want ${S.r.artists.map(a=>a.name).join(' and ')}, and you’re feeling ${S.r.now.toLowerCase()}.`:`You want ${S.r.artists.map(a=>a.name).join(' and ')}, going from ${S.r.now.toLowerCase()} to ${S.r.goal.toLowerCase()}.`:S.r.hear;return go(S.r.text||S.r.artists.map(a=>a.name).join(' and '),S.r)};
 // Low and calm are equally soft. Going from one to the other means staying soft, never a lift
 const near=r=>Math.abs(r.s-r.g)<8?0:1;
@@ -411,7 +468,7 @@ putback:()=>{S.r.artists=[...S.r.artists,...S.r.removed];S.r.removed=[];again();
 cut:v=>{const k=S.saved[S.ed];S.cuts.push({i:+v,t:k.songs.splice(v,1)[0],g:k.g.splice(v,1)[0]});S.sure=false;store.set('wl-routes',S.saved)},
 uncut:()=>{const k=S.saved[S.ed],c=S.cuts.pop();k.songs.splice(c.i,0,c.t);k.g.splice(c.i,0,c.g);store.set('wl-routes',S.saved)},
 delroute:()=>{if(!S.sure){S.sure=true;return}S.saved.splice(S.ed,1);S.sheet='';S.sure=false;store.set('wl-routes',S.saved);toast('Route deleted')},
-mic:()=>(talk.on?talkStop():talkStart(),1),open:()=>{S.scr='play'},queue:()=>{S.scr='queue'},pp:()=>{S.on=!S.on},snd:()=>{S.snd=!S.snd},skip:()=>{skip()},
+tune:()=>(tuneIn(),1),others:()=>(tuneIn(1),1),stop:v=>(tuneTo(v,1),1),feels:()=>(feelsRight(),1),mic:()=>(talk.on?talkStop():talkStart(),1),open:()=>{S.scr='play'},queue:()=>{S.scr='queue'},pp:()=>{S.on=!S.on},snd:()=>{S.snd=!S.snd},skip:()=>{skip()},
 prev:()=>{if(au.currentTime<3&&S.i)S.i--;S.skip=S.skip.filter(x=>x!=S.i);au.currentTime=0;S.fresh=false},jump:v=>{if(S.scr=='done')return 1;S.i=+v;S.quick=0;S.fresh=false;S.skip=S.skip.filter(x=>x!=v)},
 re:v=>{v=='kind'?otherKind():reroute(v);record();S.on=S.scr!='done'},mood:()=>{S.sheet='mood'},backq:()=>{S.sheet='why'},to:v=>{const mix=S.r.pick;reroute('mood',AFTER[v]);if(mix&&S.scr!='done'){S.r={...S.r,pick:'',now:'Start',s:S.g[0],goal:AFTER[v][0],g:AFTER[v][1]};S.mem.ban=[...S.ban]}S.on=S.scr!='done'},
 just:()=>{S.sheet='';S.quick=0;if(S.i>=S.q.length-1)finish();else{S.skip.push(S.i);S.i++}},
@@ -427,10 +484,10 @@ document.addEventListener('keydown',e=>{if(e.key=='Enter'&&/^(rname|rerun)$/.tes
  if(e.key=='Escape'&&talk.on){talkEnd(false);if($('#mood'))$('#mood').value='';return draw()}
  if(e.key=='Escape'&&S.sheet){if(S.sheet=='why'||S.sheet=='mood')A.just();else S.sheet='';return draw()}
  if(e.key==' '&&!S.sheet&&S.q.length&&['play','queue','home','lib'].includes(S.scr)&&!e.target.closest('button,input,a,[role=switch]')){e.preventDefault();A.pp();draw()}});
-$('#phone').addEventListener('input',e=>{if(e.target.id=='mood'){if(talk.on)talkEnd(false);limit()}if(e.target.id=='rname'){S.named=e.target.value;needName(e.target);return}if(e.target.id=='rerun'){const k=S.saved[S.ed],n=e.target.value.trim();S.was??=k.n;k.n=n||S.was;store.set('wl-routes',S.saved);needName(e.target);return}if(e.target.id!='who')return;clearTimeout(st);const q=e.target.value.trim(),to=e.target.dataset.to;if(q.length<2){$('#sug').innerHTML='';return}st=setTimeout(async()=>{try{const d=(await dz('search/artist?limit=12&q='+encodeURIComponent(q))).sort((a,b)=>(sim(q,b.name)>=.7)-(sim(q,a.name)>=.7)||b.nb_fan-a.nb_fan).slice(0,4);if($('#who')?.value.trim()!=q)return;found=d.map(a=>({id:a.id,name:a.name,pic:a.picture_medium,fans:a.nb_fan}));$('#sug').innerHTML=found.map((a,i)=>`<button type="button" data-a="${to}" data-v="${i}"><img src="${esc(a.pic)}" alt="">${esc(a.name)}</button>`).join('')||'<p class="hint" style="padding:12px 0">No artist by that name.</p>'}catch{if($('#sug'))$('#sug').innerHTML='<p class="hint" style="padding:12px 0">Couldn’t search right now.</p>'}},300)});
+$('#phone').addEventListener('input',e=>{if(e.target.id=='dial')return tuneTo(e.target.value);if(e.target.id=='mood'){if(talk.on)talkEnd(false);limit()}if(e.target.id=='rname'){S.named=e.target.value;needName(e.target);return}if(e.target.id=='rerun'){const k=S.saved[S.ed],n=e.target.value.trim();S.was??=k.n;k.n=n||S.was;store.set('wl-routes',S.saved);needName(e.target);return}if(e.target.id!='who')return;clearTimeout(st);const q=e.target.value.trim(),to=e.target.dataset.to;if(q.length<2){$('#sug').innerHTML='';return}st=setTimeout(async()=>{try{const d=(await dz('search/artist?limit=12&q='+encodeURIComponent(q))).sort((a,b)=>(sim(q,b.name)>=.7)-(sim(q,a.name)>=.7)||b.nb_fan-a.nb_fan).slice(0,4);if($('#who')?.value.trim()!=q)return;found=d.map(a=>({id:a.id,name:a.name,pic:a.picture_medium,fans:a.nb_fan}));$('#sug').innerHTML=found.map((a,i)=>`<button type="button" data-a="${to}" data-v="${i}"><img src="${esc(a.pic)}" alt="">${esc(a.name)}</button>`).join('')||'<p class="hint" style="padding:12px 0">No artist by that name.</p>'}catch{if($('#sug'))$('#sug').innerHTML='<p class="hint" style="padding:12px 0">Couldn’t search right now.</p>'}},300)});
 $('#phone').addEventListener('click',e=>{if(e.target.classList.contains('veil')){if(S.sheet=='why'||S.sheet=='mood')A.just();else S.sheet='';return draw()}const b=e.target.closest('[data-a]');if(b&&!A[b.dataset.a](b.dataset.v))draw()});
 $('#phone').addEventListener('submit',e=>{e.preventDefault();const t=$('#mood').value.trim();if(!t)return $('#mood').focus();$('#mood').value='';if(HEAVY.test(t)){S.sheet='care';return draw()}go(t)});
 $('#hl').onclick=()=>{S.hl=!S.hl;draw()};document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{S.view=b.dataset.view;store.set('wl-view',S.view);draw()});
 let was=wide();matchMedia('(min-width:900px)').addEventListener('change',()=>{if(was!=wide()){was=wide();draw()}});
-if(taste)pickUp();draw();picks();
+if(taste)pickUp();draw();if(S.half){S.half=false;tuneFill()}picks();
 }
