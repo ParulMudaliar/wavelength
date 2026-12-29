@@ -86,12 +86,14 @@ const CHEER=/\b(don'?t|do not|stop|quit|no need to|spare me|not here to|without)
 const norm=s=>String(s).toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]/gu,'');
 const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));p=c}return p[b.length]};
 const sim=(x,y)=>{const a=norm(x),b=norm(y);if(!a||!b)return 0;if(a==b)return 1;const w=String(y).split(/[\s.]+/).map(norm);if(a.length>3&&w.some((_,i)=>w.slice(0,i+1).join('')==a))return .9;if(a.length>4&&w.includes(a))return .85;return 1-lev(a,b)/Math.max(a.length,b.length)};
+// "I am tired" is not the group IAM: words starting with "I" must be spaced like the name. "black pink" is still BLACKPINK
+const spaced=(q,a)=>!/^i\s/i.test(q)||/\s/.test(a.name.trim());
 // Short words need an exact match: "stay" is not STAYC, and "done" is not Rone
 // A phrase made only of everyday words counts when a very well known act has exactly that name, such as Queen
 const everyday=q=>q.toLowerCase().split(/\s+/).every(w=>EVERYDAY.has(w.replace(/'s$/,''))||TALK.has(w));
 // One slipped letter in a well known first or last name: "arjit" is still Arijit Singh
 const slip=(q,a)=>!/\s/.test(q)&&norm(q).length>4&&a.nb_fan>=20000&&/\s/.test(a.name)&&String(a.name).split(/[\s.]+/).some(w=>norm(w).length>4&&lev(norm(q),norm(w))==1);
-const pick=(q,found,min=1000)=>{const n=norm(q).length,plainWord=everyday(q);return found.map(a=>({a,s:sim(q,a.name)})).filter(({a,s})=>plainWord?s==1&&a.nb_fan>=(/\s/.test(q)?20000:1e6):a.nb_fan>=min&&(s==1?n>2:s>=.85?n>4:n>6&&s>=.76)||!plainWord&&slip(q,a)).sort((x,y)=>y.a.nb_fan-x.a.nb_fan)[0]?.a};
+const pick=(q,found,min=1000)=>{const n=norm(q).length,plainWord=everyday(q);return found.map(a=>({a,s:sim(q,a.name)})).filter(({a,s})=>plainWord?s==1&&spaced(q,a)&&a.nb_fan>=(/\s/.test(q)?20000:1e6):a.nb_fan>=min&&(s==1?n>2:s>=.85?n>4:n>6&&s>=.76)||!plainWord&&slip(q,a)).sort((x,y)=>y.a.nb_fan-x.a.nb_fan)[0]?.a};
 
 const plain=t=>String(t).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
 // Every phrase worth looking up, longest first
@@ -109,7 +111,9 @@ const read=async(raw,taste,by)=>{const t=native(plain(raw)),x=await words(t,tast
 const words=async(text,taste,{look,film})=>{
  if(HEAVY.test(text))return{heavy:true,artists:[],avoid:[],needs:[],movie:'',langs:taste,text};
  const needs=NEEDS.map(([r,f])=>{const m=text.match(r);return m&&f(m,text)}).filter(Boolean).filter((v,i,a)=>!(v=='Older songs only'&&a.some(x=>/^Songs from/.test(x)))&&a.indexOf(v)==i);
- const stay=STAY.test(text);let out='',t=SAYING.reduce((a,[r,w])=>a.replace(r,w),text).replace(/\bcalm(ing)?( \w+)?( \w+)? down\b/gi,'calm');
+ const stay=STAY.test(text);let out='',t=SAYING.reduce((a,[r,w])=>a.replace(r,w),text).replace(/\bcalm(ing)?( \w+)?( \w+)? down\b/gi,'calm')
+  // "iam feeling low" is "I am" typed quickly. "play IAM" and "IAM songs" still mean the group
+  .replace(/(^|[,.!?;]\s*|\b(?:and|but|so|because|now|today|hi|hey|hello)\s+)iam(?=\s+(?!songs?\b|music\b|tracks?\b|and\b|or\b)\w)/gi,'$1I am');
  // full band names that contain everyday words are found before "nothing" or "no" is treated as a refusal
  let artists=[];for(const q of whole(t).slice(0,6)){const a=pick(q,await look(q),100000);if(a&&(sim(q,a.name)==1)){artists.push(a);t=t.replace(q,' , ');break}}
  if(!stay)t=t.replace(NEG,(m,_,a,b)=>{out+=' , '+(a||b||'');return ' , '});

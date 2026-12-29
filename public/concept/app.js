@@ -20,8 +20,11 @@ const jsonp=p=>new Promise((ok,no)=>{const n='dz'+Math.random().toString(36).sli
 const dz=p=>patient(()=>web?json('/api/deezer?path='+encodeURIComponent(p)).catch(()=>jsonp(p)):jsonp(p)).then(d=>d.data||[]);
 const{norm,sim,pick,HEAVY,NOW,AFTER,LANGS}=WL;
 // Artists found once are remembered on this device, so the same words always lead to the same artist
-const known=store.get('wl-artists',{}),nobody=new Set();
-const look=async q=>{const k=q.toLowerCase();if(known[k])return known[k];if(nobody.has(k))return[];const a=(await dz('search/artist?limit=15&q='+encodeURIComponent(q))).map(a=>({id:a.id,name:a.name,pic:a.picture_medium,fans:a.nb_fan,nb_fan:a.nb_fan}));if(a.length){known[k]=a.sort((x,y)=>y.nb_fan-x.nb_fan).slice(0,6);const ks=Object.keys(known);if(ks.length>150)delete known[ks[0]];store.set('wl-artists',known)}else nobody.add(k);return a};
+// v2: lists saved before the exact name rule could be missing the artist who was typed
+const known=store.get('wl-artists-v2',{}),nobody=new Set();
+const look=async q=>{const k=q.toLowerCase();if(known[k])return known[k];if(nobody.has(k))return[];const a=(await dz('search/artist?limit=15&q='+encodeURIComponent(q))).map(a=>({id:a.id,name:a.name,pic:a.picture_medium,fans:a.nb_fan,nb_fan:a.nb_fan}));if(a.length){a.sort((x,y)=>y.nb_fan-x.nb_fan);
+ // the six best known, plus the exact name that was typed: Pradeep Kumar has far fewer followers here than A.R. Rahman
+ const top=a.slice(0,6),same=a.find(x=>norm(x.name)==norm(q));if(same&&!top.includes(same))top.push(same);known[k]=top;const ks=Object.keys(known);if(ks.length>150)delete known[ks[0]];store.set('wl-artists-v2',known)}else nobody.add(k);return known[k]||a};
 // Names the AI already recognised. A tiny namesake usually means a spelling slip, so try the first name too
 const artist=async q=>{const best=f=>f.filter(a=>sim(q,a.name)>=.74).sort((a,b)=>b.nb_fan-a.nb_fan)[0];let c=best(await look(q));if((!c||c.nb_fan<1000)&&/\s/.test(q)){const d=best(await look(q.split(/\s+/)[0]));if(d&&d.nb_fan>(c?.nb_fan||0))c=d}return c};
 const ALT=/karaoke|remix|lo-?fi|sped up|slowed|mashup|cover|instrumental|tribute|8d|ringtone|dj /i;
@@ -206,7 +209,7 @@ const isBlank=i=>{const n=12,c=document.createElement('canvas');c.width=c.height
 document.addEventListener('load',e=>{const i=e.target;if(i.tagName!='IMG'||!i.crossOrigin||!i.closest('.art'))return;try{if(isBlank(i)){blank.add(pic(i.src));store.set('wl-blank',[...blank].slice(-200));i.outerHTML=own({lift:+i.dataset.lift})}}catch{}},true);
 // if the picture can't be checked, show it as it is
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName=='IMG'&&i.crossOrigin&&i.closest('.art')){i.removeAttribute('crossorigin');i.src=i.src}},true);
-const I={edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',exp:'M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z',lib:'M4 6h11M4 11h11M4 16h6M17 8v9m0 0a2 2 0 11-2-2h2M17 8l4 1',sam:'M5 4h14v16H5zM10 9l5 3-5 3z',down:'M6 9l6 6 6-6',up:'M6 15l6-6 6 6',back:'M15 5l-7 7 7 7',go:'M5 12h14M13 6l6 6-6 6',find:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',sound:'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6a8 8 0 010 12',mute:'M4 9v6h4l5 4V5L8 9zM16 9.5l5 5m0-5l-5 5',clock:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3.5 2',swap:'M4 8h13l-3-3M20 16H7l3 3',turn:'M5 20v-7a4 4 0 014-4h10M15 5l4 4-4 4',out:'M14 5h5v5M19 5l-9 9M17 14v5H5V7h5',x:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14'};
+const I={mic:'M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v4',edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',exp:'M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z',lib:'M4 6h11M4 11h11M4 16h6M17 8v9m0 0a2 2 0 11-2-2h2M17 8l4 1',sam:'M5 4h14v16H5zM10 9l5 3-5 3z',down:'M6 9l6 6 6-6',up:'M6 15l6-6 6 6',back:'M15 5l-7 7 7 7',go:'M5 12h14M13 6l6 6-6 6',find:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',sound:'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6a8 8 0 010 12',mute:'M4 9v6h4l5 4V5L8 9zM16 9.5l5 5m0-5l-5 5',clock:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3.5 2',swap:'M4 8h13l-3-3M20 16H7l3 3',turn:'M5 20v-7a4 4 0 014-4h10M15 5l4 4-4 4',out:'M14 5h5v5M19 5l-9 9M17 14v5H5V7h5',x:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14'};
 const ic=(n,f)=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="${f||'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`,solid=d=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
 const PL=solid('M8 5v14l11-7z'),PA=solid('M7 5h4v14H7zM13 5h4v14h-4z'),NX=solid('M6 6l9 6-9 6zM16 6h2.5v12H16z'),PV=solid('M18 6l-9 6 9 6zM5.5 6H8v12H5.5z');
 const wide=()=>S.view!='phone'&&matchMedia('(min-width:900px)').matches;
@@ -269,7 +272,28 @@ const face=(a,act)=>`<button data-a="${act}" data-v="${esc(a.name)}"><img src="$
 const sug=()=>`<div class="sug" id="sug"></div>`;
 const brand=`<span class="brand"><svg width="30" height="30" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="12" fill="#f8f5f3"/><path d="M16 18v16M26 12.5v27M36 20.5v12" stroke="#0a0a0a" stroke-width="5.8" stroke-linecap="round"/></svg>Wavelength</span>`;
 const langs=()=>`<button class="pill" data-a="taste">${S.langs.length?S.langs.slice(0,2).join(', ')+(S.langs.length>2?' +'+(S.langs.length-2):''):'My languages'}</button>`;
-const ask=()=>`<form class="ask" id="f" data-new><div class="field">${ic('find')}<input id="mood" maxlength="200" autocomplete="off" aria-label="How you feel and who you want to hear" placeholder="${wide()?'How do you feel? Try “I had a long day”':'Try “I had a long day”'}"><button class="ic go" aria-label="Build my route">${ic('go')}</button></div><p class="hint" id="lim" aria-live="polite" hidden></p></form>`;
+/* ---------- talking instead of typing ----------
+   The browser turns speech into text for free, and the words land in the box like typed ones. Nothing is sent until the person
+   presses the arrow, so a misheard word never picks the songs. Browsers without it (Firefox) don't show the microphone */
+const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+const talk={on:false,r:null,text:'',err:'',resume:false,timers:{},note:''};
+// what went wrong is said inside the search box, where people are looking. The three that need a setting changed open a sheet instead
+const TALKERR={'no-speech':['I didn’t hear anything. Tap the microphone to try again','I didn’t hear you'],network:['Voice isn’t working right now. You can type instead','Voice isn’t working']};
+const TALKFIX={'not-allowed':['The microphone is blocked','Allow the microphone for this page in your browser settings, then tap it again. You can also type how you feel.'],'service-not-allowed':['Voice needs Siri or Dictation','Turn on Siri or Dictation in your device settings, then tap the microphone again. You can also type how you feel.'],'audio-capture':['I can’t find a microphone','Check that one is connected, or type how you feel.']};
+const later=(k,ms,f)=>{clearTimeout(talk.timers[k]);talk.timers[k]=setTimeout(f,ms)},calm=()=>Object.values(talk.timers).forEach(clearTimeout);
+const talkShow=()=>{const b=$('#mic'),i=$('#mood'),l=$('#lim');if(!b||!i)return;b.classList.toggle('live',talk.on);b.innerHTML=talk.on?'<b class="tk" aria-hidden="true"><i></i><i></i><i></i></b>':ic('mic');b.setAttribute('aria-label',talk.on?'Stop listening':'Speak instead of typing');i.placeholder=talk.on?'Listening':talk.note||i.dataset.ph;i.classList.toggle('note',!talk.on&&!!talk.note);const say=talk.on?'Listening':talk.note;if(l.textContent!=say)l.textContent=say};
+const talkEnd=(say=true)=>{calm();const had=talk.r,back=talk.resume,err=talk.err;Object.assign(talk,{on:false,r:null,resume:false,err:''});if(!say)try{had?.abort()}catch{}
+ if(back&&S.scr!='load')S.on=true;if(!say)return;const t=talk.text;draw();if($('#mood')&&t)$('#mood').value=t;limit();if(t)$('.ask .go')?.focus({preventScroll:true});else if(TALKFIX[err]){S.sheet='voice';S.vo=err;draw()}else{talk.note=(TALKERR[err]||TALKERR['no-speech'])[wide()?0:1];talkShow();later('note',7000,()=>{talk.note='';talkShow()})}};
+const talkStart=()=>{hush();calm();talk.note='';const r=new Rec,indian=S.langs.some(l=>!/English|Korean|Spanish/.test(l));Object.assign(r,{lang:indian?'en-IN':/^en/i.test(navigator.language)?navigator.language:'en-US',interimResults:true,continuous:false,maxAlternatives:1});
+ const mine=f=>e=>{if(talk.r==r)f(e)};
+ r.onresult=mine(e=>{talk.text=Array.from(e.results,x=>x[0].transcript).join(' ').replace(/\s+/g,' ').trim().slice(0,200);const i=$('#mood');if(i&&talk.text){i.value=talk.text;i.scrollLeft=i.scrollWidth}clearTimeout(talk.timers.first);later('quiet',1800,()=>talkStop())});
+ r.onerror=mine(e=>{talk.err=e.error;if(e.error!='no-speech'&&e.error!='aborted')talkEnd()});r.onend=mine(()=>talkEnd());
+ Object.assign(talk,{on:true,r,text:'',err:'',resume:S.on});try{r.start()}catch{talk.err='network';return talkEnd()}
+ // some browsers go quiet without saying why, so never leave someone waiting
+ later('first',9000,()=>{talk.err='no-speech';try{r.abort()}catch{}if(talk.r==r)talkEnd()});later('long',25000,()=>talkStop());
+ S.on=false;if($('#mood'))$('#mood').value='';draw()};
+const talkStop=()=>{const r=talk.r;if(!r)return;try{r.stop()}catch{}later('stop',1500,()=>{if(talk.r==r)talkEnd()})};
+const ask=()=>`<form class="ask" id="f" data-new><div class="field">${ic('find')}<input id="mood" maxlength="200" autocomplete="off" aria-label="How you feel and who you want to hear" ${(p=>`placeholder="${p}" data-ph="${p}"`)(wide()?'How do you feel? Try “I had a long day”':'Try “I had a long day”')}>${Rec?`<button type="button" class="ic mic" id="mic" data-a="mic" aria-label="Speak instead of typing">${ic('mic')}</button>`:''}<button class="ic go" aria-label="Build my route">${ic('go')}</button></div><span class="micread" id="lim" aria-live="polite"></span></form>`;
 const head=()=>`<header class="head">${brand}${S.scr=='setup'?'<span></span><span></span>':ask()+langs()}</header>`;
 const rail=()=>`<div class="rail">${tabs(S.scr=='lib'?'lib':S.scr=='home'?'home':'')}</div>`;
 const top=(t,a,i,r='<span class="ic"></span>')=>`<div class="top"><button class="ic" data-a="${a}" aria-label="${i=='down'?'Minimise player':'Back'}">${ic(i)}</button><b>${t}</b>${r}</div>`;
@@ -315,6 +339,7 @@ mood:()=>`<h2>Where to now?</h2><p class="hint">We’ll go from here, not from t
 fixnow:()=>`<h2>How are you right now?</h2>${pickl(NOW,'setnow')}<button class="plain" data-a="close">Keep it as it is</button>`,
 fixgoal:()=>`<h2>How do you want to feel?</h2>${pickl(AFTER,'setgoal')}<button class="plain" data-a="close">Keep it as it is</button>`,
 add:()=>`<h2>Who do you want to hear?</h2><div class="field" style="margin-top:12px"><input id="who" data-to="join" autocomplete="off" aria-label="Search for an artist" placeholder="Type any artist"></div>${sug()}<button class="plain" data-a="close">Close</button>`,
+voice:()=>`<h2>${TALKFIX[S.vo][0]}</h2><p style="font-size:16px;line-height:1.45;margin:8px 0">${TALKFIX[S.vo][1]}</p><button class="cta" data-a="close">OK</button>`,
 care:()=>`<h2>This sounds bigger than a playlist</h2><p style="font-size:16px;line-height:1.45;margin:8px 0">I’m glad you said it. Please talk to someone now: a person you trust, or your local emergency number if you might be in danger. You can find a free helpline for your country at <a href="https://findahelpline.com" target="_blank" rel="noopener" class="link">findahelpline.com</a>.</p><button class="cta" data-a="close">Close</button>`};
 let last='',tt,run=0;
 const toast=m=>{$('.toast')?.remove();$('#phone').insertAdjacentHTML('beforeend',`<div class="toast" role="status">${esc(m)}</div>`);clearTimeout(tt);tt=setTimeout(()=>$('.toast')?.remove(),3200)};
@@ -332,11 +357,12 @@ const draw=()=>{const ph=$('#phone'),f=document.activeElement?.id,b=$('.body',ph
  if(v&&$('#mood'))$('#mood').value=v;limit();if(last==S.scr&&f&&document.getElementById(f)&&ph.contains(document.getElementById(f)))document.getElementById(f).focus();if(S.sheet)($('.sheet input:not([data-calm])',ph)||$('.sheet button',ph))?.focus({preventScroll:true});
  if(sea&&!W.run){W.at=performance.now();paint(W.at)}else if(trip)voyage($('.sea'),0);if(trip){S.dealt=S.p;sipShow()}
  for(const i of['#rname','#rerun'])if($(i))needName($(i));
+ if(talk.on&&!$('#mood'))talkEnd(false);
  hold();last=S.scr;if(S.scr=='play'&&!S.sheet)S.fresh=false;$('#hl').setAttribute('aria-checked',S.hl);document.body.dataset.view=w?'web':'phone';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute&&b.tagName=='BUTTON'&&b.setAttribute('aria-pressed',(b.dataset.view=='web')==w));tick();sync()};
 const keepTaste=()=>store.set('wl-taste',{langs:S.langs,likes:S.likes});
 const picks=async()=>{const k=S.langs.join();if(!k)return;try{const a=mix(await Promise.all(S.langs.slice(0,4).map(l=>byLang(l,[50]).then(a=>a.map(t=>({...t,lang:l}))).catch(()=>[])))).slice(0,12).map(slim);if(a.length&&k==S.langs.join()){S.picks=a;if(S.scr=='home'&&!S.sheet)draw()}}catch{}};
 // words in, route out. `r` skips the reading step when only the artist or language changed
-const go=async(text,r)=>{const me=++run,L=S.load={msg:'Understanding what you said',ok:[],text};S.scr='load';S.on=false;S.sheet='';draw();
+const go=async(text,r)=>{if(talk.on)talkEnd(false);const me=++run,L=S.load={msg:'Understanding what you said',ok:[],text};S.scr='load';S.on=false;S.sheet='';draw();
  try{r??=await read(text,S.langs);if(me!=run)return;if(r.heavy){S.scr='home';S.sheet='care';return draw()}
  if(r.lost){L.ask=1;L.err=r.missed.length?`I couldn’t find “${r.missed.join('” or “')}”. Check the spelling, or tell me a mood.`:r.lost=='event'?'I’m not sure how that feels for you. Add a mood, like low, calm or happy.':'I didn’t get that. Tell me a mood or an artist.';return draw()}
  L.msg='Finding 8 songs that fit your mood';draw();let shown=0;
@@ -385,7 +411,7 @@ putback:()=>{S.r.artists=[...S.r.artists,...S.r.removed];S.r.removed=[];again();
 cut:v=>{const k=S.saved[S.ed];S.cuts.push({i:+v,t:k.songs.splice(v,1)[0],g:k.g.splice(v,1)[0]});S.sure=false;store.set('wl-routes',S.saved)},
 uncut:()=>{const k=S.saved[S.ed],c=S.cuts.pop();k.songs.splice(c.i,0,c.t);k.g.splice(c.i,0,c.g);store.set('wl-routes',S.saved)},
 delroute:()=>{if(!S.sure){S.sure=true;return}S.saved.splice(S.ed,1);S.sheet='';S.sure=false;store.set('wl-routes',S.saved);toast('Route deleted')},
-open:()=>{S.scr='play'},queue:()=>{S.scr='queue'},pp:()=>{S.on=!S.on},snd:()=>{S.snd=!S.snd},skip:()=>{skip()},
+mic:()=>(talk.on?talkStop():talkStart(),1),open:()=>{S.scr='play'},queue:()=>{S.scr='queue'},pp:()=>{S.on=!S.on},snd:()=>{S.snd=!S.snd},skip:()=>{skip()},
 prev:()=>{if(au.currentTime<3&&S.i)S.i--;S.skip=S.skip.filter(x=>x!=S.i);au.currentTime=0;S.fresh=false},jump:v=>{if(S.scr=='done')return 1;S.i=+v;S.quick=0;S.fresh=false;S.skip=S.skip.filter(x=>x!=v)},
 re:v=>{v=='kind'?otherKind():reroute(v);record();S.on=S.scr!='done'},mood:()=>{S.sheet='mood'},backq:()=>{S.sheet='why'},to:v=>{const mix=S.r.pick;reroute('mood',AFTER[v]);if(mix&&S.scr!='done'){S.r={...S.r,pick:'',now:'Start',s:S.g[0],goal:AFTER[v][0],g:AFTER[v][1]};S.mem.ban=[...S.ban]}S.on=S.scr!='done'},
 just:()=>{S.sheet='';S.quick=0;if(S.i>=S.q.length-1)finish();else{S.skip.push(S.i);S.i++}},
@@ -395,12 +421,13 @@ keep:v=>{S.kept=v;if(v=='yes'){S.saved=[{...keepSongs(),text:S.r.text||EX[0],n:S
 like:v=>{const a=found[v];if(a&&!S.likes.some(x=>x.id==a.id))S.likes.push(a);keepTaste()},join:v=>{const a=found[v];if(!a)return 1;if(!S.r.artists.some(x=>x.id==a.id))S.r.artists.push(a);S.sheet='';again();return 1}};
 let found=[],st;
 // Say it when someone is close to the 200 letter limit, instead of just stopping
-const limit=()=>{const l=$('#lim'),n=200-($('#mood')?.value.length||0);if(l){l.hidden=n>20;l.textContent=n>20?'':n?`${n} letters left`:'That’s the most I can read at once, 200 letters.'}};
+const limit=()=>talkShow();
 // Laptop keys: Space plays or pauses, Escape closes a question
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&/^(rname|rerun)$/.test(e.target.id)){e.preventDefault();if(needName(e.target))return;if(e.target.id=='rname')A.keep('yes');else S.sheet='';return draw()}
+ if(e.key=='Escape'&&talk.on){talkEnd(false);if($('#mood'))$('#mood').value='';return draw()}
  if(e.key=='Escape'&&S.sheet){if(S.sheet=='why'||S.sheet=='mood')A.just();else S.sheet='';return draw()}
  if(e.key==' '&&!S.sheet&&S.q.length&&['play','queue','home','lib'].includes(S.scr)&&!e.target.closest('button,input,a,[role=switch]')){e.preventDefault();A.pp();draw()}});
-$('#phone').addEventListener('input',e=>{if(e.target.id=='mood')limit();if(e.target.id=='rname'){S.named=e.target.value;needName(e.target);return}if(e.target.id=='rerun'){const k=S.saved[S.ed],n=e.target.value.trim();S.was??=k.n;k.n=n||S.was;store.set('wl-routes',S.saved);needName(e.target);return}if(e.target.id!='who')return;clearTimeout(st);const q=e.target.value.trim(),to=e.target.dataset.to;if(q.length<2){$('#sug').innerHTML='';return}st=setTimeout(async()=>{try{const d=(await dz('search/artist?limit=12&q='+encodeURIComponent(q))).sort((a,b)=>(sim(q,b.name)>=.7)-(sim(q,a.name)>=.7)||b.nb_fan-a.nb_fan).slice(0,4);if($('#who')?.value.trim()!=q)return;found=d.map(a=>({id:a.id,name:a.name,pic:a.picture_medium,fans:a.nb_fan}));$('#sug').innerHTML=found.map((a,i)=>`<button type="button" data-a="${to}" data-v="${i}"><img src="${esc(a.pic)}" alt="">${esc(a.name)}</button>`).join('')||'<p class="hint" style="padding:12px 0">No artist by that name.</p>'}catch{if($('#sug'))$('#sug').innerHTML='<p class="hint" style="padding:12px 0">Couldn’t search right now.</p>'}},300)});
+$('#phone').addEventListener('input',e=>{if(e.target.id=='mood'){if(talk.on)talkEnd(false);limit()}if(e.target.id=='rname'){S.named=e.target.value;needName(e.target);return}if(e.target.id=='rerun'){const k=S.saved[S.ed],n=e.target.value.trim();S.was??=k.n;k.n=n||S.was;store.set('wl-routes',S.saved);needName(e.target);return}if(e.target.id!='who')return;clearTimeout(st);const q=e.target.value.trim(),to=e.target.dataset.to;if(q.length<2){$('#sug').innerHTML='';return}st=setTimeout(async()=>{try{const d=(await dz('search/artist?limit=12&q='+encodeURIComponent(q))).sort((a,b)=>(sim(q,b.name)>=.7)-(sim(q,a.name)>=.7)||b.nb_fan-a.nb_fan).slice(0,4);if($('#who')?.value.trim()!=q)return;found=d.map(a=>({id:a.id,name:a.name,pic:a.picture_medium,fans:a.nb_fan}));$('#sug').innerHTML=found.map((a,i)=>`<button type="button" data-a="${to}" data-v="${i}"><img src="${esc(a.pic)}" alt="">${esc(a.name)}</button>`).join('')||'<p class="hint" style="padding:12px 0">No artist by that name.</p>'}catch{if($('#sug'))$('#sug').innerHTML='<p class="hint" style="padding:12px 0">Couldn’t search right now.</p>'}},300)});
 $('#phone').addEventListener('click',e=>{if(e.target.classList.contains('veil')){if(S.sheet=='why'||S.sheet=='mood')A.just();else S.sheet='';return draw()}const b=e.target.closest('[data-a]');if(b&&!A[b.dataset.a](b.dataset.v))draw()});
 $('#phone').addEventListener('submit',e=>{e.preventDefault();const t=$('#mood').value.trim();if(!t)return $('#mood').focus();$('#mood').value='';if(HEAVY.test(t)){S.sheet='care';return draw()}go(t)});
 $('#hl').onclick=()=>{S.hl=!S.hl;draw()};document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{S.view=b.dataset.view;store.set('wl-view',S.view);draw()});
