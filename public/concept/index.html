@@ -35,7 +35,8 @@ h1,h2,h3,p{margin:0}
 .views{display:none}
 .views button{min-height:30px;padding:0 14px;border-radius:15px;color:var(--dim)}
 .views [aria-pressed=true]{background:var(--s3);color:#fff}
-.long{display:none}
+.case{display:inline-flex;align-items:center;min-height:40px;color:var(--txt);font-weight:500;white-space:nowrap;text-underline-offset:3px}
+.long,.hlL{display:none}
 
 /* shared pieces */
 #phone{flex:1;min-height:0;position:relative;overflow:hidden}
@@ -314,7 +315,7 @@ input.nm{width:100%;height:48px;margin-top:6px;padding:0 14px;border-radius:10px
 @media(max-height:760px){.app .path{min-height:44px;padding:6px 13px;display:flex;align-items:center}.app .path small{display:none}.app .plan{padding-top:0}.app .hear{margin-top:6px;font-size:16px}.app .ways{margin-top:14px}.app .who{margin-top:9px}.app .shore{margin-top:20px;gap:6px 16px}.app .trip{padding-bottom:10px}.app .boats{height:70px}.app .shore .mid p{margin-top:4px}}
 @media(max-width:350px){.now .full{padding:0 10px;font-size:0;gap:0}}
 @media(min-width:900px){
- .views{display:flex;gap:2px;background:#000;border-radius:18px;padding:3px}.views button{min-height:30px}.long{display:inline}
+ .views{display:flex;gap:2px;background:#000;border-radius:18px;padding:3px}.views button{min-height:30px}.long,.hlL{display:inline}.hlS{display:none}
  body[data-view=phone]{background:#1b1b1b;padding-bottom:22px}
  body[data-view=phone] #phone{flex:0 1 860px;width:400px;margin:22px auto auto;border-radius:44px;box-shadow:0 0 0 10px #000,0 0 0 11.5px #4a4a4a}
  body[data-view=phone] .app .top{padding-top:14px}
@@ -324,8 +325,9 @@ input.nm{width:100%;height:48px;margin-top:6px;padding:0 14px;border-radius:10px
 </head>
 <body>
 <header class="about"><h1><b>Wavelength</b><span class="long">, a concept for YouTube Music</span> by Parul Mudaliar<span class="long">. Unofficial, not affiliated with Google. 30 second previews from Deezer.</span></h1>
+<a class="case" href="https://drive.google.com/file/d/1OAkvCUqz7g-oPpg2KY0rN1MMMUWW-c61/view?usp=sharing" target="_blank" rel="noopener">Case study</a>
 <div class="views" role="group" aria-label="Screen size"><button data-view="web">Web</button><button data-view="phone">Phone</button></div>
-<button id="hl" role="switch" aria-checked="true"><i></i>Show what’s new</button></header>
+<button id="hl" role="switch" aria-checked="true"><i></i><span class="hlL">Show what’s new</span><span class="hlS">What’s new</span></button></header>
 <div id="phone" aria-label="Music app prototype"></div>
 <script src="words.js"></script>
 <script src="reader.js"></script>
