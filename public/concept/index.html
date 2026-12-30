@@ -42,7 +42,7 @@ h1,h2,h3,p{margin:0}
 .art{display:block;overflow:hidden;flex:none;background:var(--s2);border-radius:4px}
 .scene{display:block;width:100%;height:100%}
 .mv{animation:4s ease-in-out infinite alternate paused}
-.live .mv,button:hover .mv,button:focus-visible .mv,.app .ex button:first-child .mv{animation-play-state:running}
+.live .mv,button:hover .mv,button:focus-visible .mv,.ex .mv{animation-play-state:running}
 .m-sr{animation-name:sr}.m-bo{animation-name:bo;animation-duration:3s;transform-box:fill-box;transform-origin:center}
 .m-gl{animation-name:gl;animation-duration:1.8s}.late{animation-delay:-.9s}.m-st{animation-name:st;animation-duration:2.2s}
 .m-sp{animation:sp 14s linear infinite paused;transform-origin:80px 66px}.m-rn{animation:rn 1.1s linear infinite paused}
@@ -75,6 +75,7 @@ h3.sec{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.02em;marg
 .field input.note::placeholder{color:#fff;opacity:1}
 .row{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:6px 0;border-radius:6px;position:relative}
 .row .art{width:48px;height:48px}
+.row.had .pic,.row.had .t{opacity:.55}
 .keepr{display:flex;align-items:center;gap:14px;flex:1;min-height:48px}
 .t{flex:1;text-align:left}
 .t strong{display:block;font-weight:500;font-size:16px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -157,6 +158,7 @@ h3.sec{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.02em;marg
 /* the journey: real songs floating from how you feel now to how you want to feel */
 .front{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .trip{flex:none;padding:0 16px 16px}
+.ytp{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#fff}.ytp svg{width:16px;height:16px}.ytp em{font-style:normal}.app .ytp em{display:none}.mine .row{gap:10px}.mine .keepr{min-width:0}.mine .keepr .t{min-width:0}.mine .keepr strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}.web .rows.mine{display:block;max-width:680px}.web .rows.mine .row{margin-bottom:8px}
 .take{display:grid;gap:10px;margin-top:12px}.take .cta{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin:0}.take .cta svg{width:19px;height:19px}.take .cta:disabled{opacity:.6;cursor:default}.take .line{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid #ffffff80;border-radius:24px;font-weight:500;color:#fff}.take .line:hover{background:#ffffff1a}.take .line svg{width:19px;height:19px}.take .hint{text-align:center;font-size:14px!important;margin:0!important}
 /* Tune in: for someone who can't name a mood */
 @media(max-width:340px){.app .tune .big{font-size:23px}}

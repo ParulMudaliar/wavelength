@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Wavelength, opening YouTube Music</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:#353a83;color:#fff;font:400 16px/1.45 Roboto,system-ui,-apple-system,sans-serif}
+.bars{display:flex;align-items:center;gap:7px;height:52px;margin-bottom:8px}.bars i{width:9px;height:100%;border-radius:5px;background:#fff;animation:b .6s ease-in-out infinite alternate}.bars i:first-child{animation-delay:-.3s}.bars i:last-child{animation-delay:-.15s}.still .bars i{animation:none;transform:scaleY(.6)}
+@keyframes b{from{transform:scaleY(.3)}}
+@media(prefers-reduced-motion:reduce){.bars i{animation:none;transform:scaleY(.6)}}
+h1{font-size:26px;line-height:1.2;font-weight:700;max-width:20ch}p{color:#ffffffd6;max-width:38ch}
+.go{display:grid;gap:10px;width:min(320px,86vw);margin-top:10px}.go[hidden]{display:none}
+button,a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:24px;border:1px solid #ffffff80;background:none;color:#fff;font:500 16px Roboto,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.main{background:#fff;color:#000;border-color:#fff}a{border-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
+<h1 id="t" aria-live="polite">Finding your songs</h1>
+<p id="s"></p>
+<div class="go" id="go" hidden><button class="main" id="again">Try again</button><button id="copy">Export my playlist</button><a href="index.html">Back to Wavelength</a></div>
+<script>
+// Opened by one tap on a saved route. It finds each song, then turns into YouTube Music by itself. Doing the wait here, in a
+// page the tap already opened, means no phone blocks it
+const $=x=>document.getElementById(x),read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const clean=t=>t.replace(/\s*[\(\[].*$/,'').trim()||t,local=/^(localhost|127\.)/.test(location.hostname);
+const route=read('wl-routes',[]).find(r=>String(r.id)==location.hash.slice(1)),songs=route?.songs||[],n=songs.length;
+const SAY={limit:'The free searches for today are used up. Export your playlist, or try again tomorrow.',setup:local?'This needs the free Google key in .env.local, and Wavelength started with node run-local.mjs.':'YouTube Music isn’t available right now. You can export your playlist instead.',none:'I couldn’t find these songs on YouTube Music. You can export them instead.',failed:'YouTube Music isn’t answering right now.',gone:'This route isn’t saved on this device any more.'};
+const get=async q=>{const c=await fetch('/api/youtube?'+new URLSearchParams(q)).catch(()=>0),d=c?await c.json().catch(()=>({})):{};if(!c||!c.ok)throw new Error(SAY[d.error]?d.error:c&&(c.status==404||c.status==403)?'setup':'failed');return d};
+const stop=why=>{document.body.classList.add('still');$('t').textContent='That didn’t work';$('s').textContent=SAY[why]||SAY.failed;$('go').hidden=false;$('copy').hidden=$('again').hidden=why=='gone'};
+const run=async()=>{document.body.classList.remove('still');$('go').hidden=true;if(!n)return stop('gone');$('t').textContent=`Finding your ${n} songs`;$('s').textContent='YouTube Music opens by itself';
+ const kept=read('wl-yt',{}),ids=[],month=30*864e5;let i=0;
+ try{await Promise.all([0,1,2,3].map(async()=>{while(i<n){const k=i++,t=songs[k],old=kept[t.id];if(old&&Date.now()-old[1]<month){ids[k]=old[0];continue}
+   const{id}=await get({title:clean(t.title),artist:t.artist});ids[k]=id;if(id)kept[t.id]=[id,Date.now()]}}));
+  const all=Object.entries(kept);if(all.length>400)all.sort((a,b)=>a[1][1]-b[1][1]).slice(0,100).forEach(([x])=>delete kept[x]);write('wl-yt',kept);
+  const good=[...new Set(ids.filter(Boolean))];if(!good.length)return stop('none');const d=await get({ids:good.join()}),miss=songs.filter((_,k)=>!ids[k]).map(t=>clean(t.title));
+  $('t').textContent=miss.length?`Found ${n-miss.length} of ${n} songs`:'Opening YouTube Music';$('s').textContent=(miss.length?`Not found: ${miss.join(', ')}. `:'')+'Press Save there to keep your songs.';
+  setTimeout(()=>location.replace(d.url),miss.length?2600:700)}
+ catch(e){i=n;write('wl-yt',kept);console.error(e);stop(e.message)}};
+$('again').onclick=run;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(songs.map(t=>`${clean(t.title)} - ${t.artist}`).join('\n'));$('copy').textContent='Song list copied'}catch{$('copy').textContent='Copying isn’t allowed here'}};
+// coming back with the Back button should not leave a spinning page
+addEventListener('pageshow',e=>{if(e.persisted)run()});
+run();
+</script>
+</body>
+</html>
